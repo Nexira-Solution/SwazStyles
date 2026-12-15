@@ -16,6 +16,9 @@ const PAPER = '#FFF9F4';
 const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
+// Where the "Explore All Collections" button goes.
+const SHOP_ALL_HREF = '/products';
+
 // Each list item is { card, sizes }: `card` is the product card data and
 // `sizes` are the sizes that are in stock for that product.
 // `children` (the Combo Offers section) is shown between Best Sellers and Top Sellers.
@@ -126,6 +129,26 @@ export default function HomeProductSections({ newArrivals, bestSellers, topSelle
                 <ProductCard key={item.card._id} product={item.card} />
               ))}
             </div>
+          </div>
+
+          {/* Explore all collections CTA, right after New Arrivals */}
+          <div className="mt-12 flex justify-center">
+            <Link
+              href={SHOP_ALL_HREF}
+              className="group inline-flex items-center gap-2 px-8 py-3 text-[12px] font-bold uppercase tracking-[3px] transition-colors duration-300 hover:bg-[#6B0D3B] hover:text-[#FFF9F4]"
+              style={{
+                color: PRIMARY,
+                border: `1px solid ${PRIMARY}`,
+                borderRadius: '4px',
+                fontFamily: FONT_SANS,
+              }}
+            >
+              Explore All Collections
+              <ArrowRight
+                size={14}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Link>
           </div>
         </section>
       )}

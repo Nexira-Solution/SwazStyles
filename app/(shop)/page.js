@@ -16,7 +16,7 @@ import ReelsSection from '@/components/ReelsSection';
 import Link from 'next/link';
 import { formatINR } from '@/lib/utils';
 import { toCardProduct } from '@/lib/cardProduct';
-import { Tag, ArrowRight } from 'lucide-react';
+import { Tag } from 'lucide-react';
 
 // ISR: the page is built once and served from the CDN, then regenerated in the
 // background at most every 10 minutes. Visitors and bots no longer trigger a
@@ -40,10 +40,6 @@ const PAPER = '#FFF9F4';                      // page background
 
 const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
-
-// Where the "Explore All Collections" button goes.
-// Change this to your all-products / all-collections page.
-const SHOP_ALL_HREF = '/products';
 
 // ── Product flags ──────────────────────────────────────────────
 // These match the field names in the Product model.
@@ -241,26 +237,6 @@ export default async function HomePage() {
                 </span>
               </Link>
             ))}
-          </div>
-
-          {/* Shop all CTA */}
-          <div className="mt-10 flex justify-center">
-            <Link
-              href={SHOP_ALL_HREF}
-              className="group inline-flex items-center gap-2 px-8 py-3 text-[12px] font-bold uppercase tracking-[3px] transition-colors duration-300 hover:bg-[#6B0D3B] hover:text-[#FFF9F4]"
-              style={{
-                color: PRIMARY,
-                border: `1px solid ${PRIMARY}`,
-                borderRadius: '4px',
-                fontFamily: FONT_SANS,
-              }}
-            >
-              Explore All Collections
-              <ArrowRight
-                size={14}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </Link>
           </div>
         </section>
       )}
