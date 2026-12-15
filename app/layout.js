@@ -23,7 +23,7 @@ const body = Poppins({
 });
 
 const SITE_NAME = 'Swaz Styles';
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sheafashions.in';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.swazstyles.com';
 const DEFAULT_TITLE = 'Swaz Styles - Women Kurtis, Nighties & Innerwear Online';
 const DEFAULT_DESCRIPTION =
   'Shop authentic women kurtis, nighties, innerwear and trending collections online from Swaz Styles. Comfortable fits, quality fabrics and great prices with delivery across India.';
