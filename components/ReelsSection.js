@@ -113,7 +113,7 @@ export default function ReelsSection({ reels }) {
           </div>
 
           <a
-            href="https://www.instagram.com/aari_by_shea_tirupur?vrfl=c3F4bjhqanJhcXV3"
+            href="https://www.instagram.com/swaz_styles?hvrq=NTIwbXI5bnIzbG0="
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 mt-5 text-[12px] tracking-[1.5px] uppercase transition-colors hover:opacity-70"
