@@ -261,116 +261,203 @@ export default function AdminInventoryPage() {
     }
   }
 
-  // Rendered via a plain function (not a nested component) so inputs keep focus while typing
+  // Shared image button / placeholder (used by both the table and the mobile cards)
+  function renderThumb(p, v, sizeClass) {
+    const img = variantImage(p, v);
+    if (!img) {
+      return (
+        <div className={`${sizeClass} shrink-0 rounded-lg bg-brand-ink/5 flex items-center justify-center text-[10px] text-brand-ink/30`}>
+          No image
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => setZoomImage({ src: img, alt: `${p.name} - ${v.color}` })}
+        className={`${sizeClass} shrink-0 block rounded-lg overflow-hidden border border-brand-ink/10 hover:opacity-80 transition-opacity`}
+        title="Click to zoom"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={img}
+          alt={`${p.name} - ${v.color}`}
+          className="w-full h-full object-cover"
+        />
+      </button>
+    );
+  }
+
+  // Rendered via a plain function (not a nested component) so inputs keep focus while typing.
+  // Phones (< md) get one card per product; md and up keep the original table.
   function renderStockTable(list) {
     return (
-      <table className="w-full text-sm mb-2">
-        <thead>
-          <tr className="text-left border-b border-brand-ink/10 text-brand-ink/40 text-xs">
-            <th className="p-2 w-8"></th>
-            <th className="p-2">Image</th>
-            <th className="p-2">Product</th>
-            <th className="p-2">Product SKU</th>
-            <th className="p-2">Color</th>
-            <th className="p-2">Size</th>
-            <th className="p-2">Size SKU</th>
-            <th className="p-2">Stock</th>
-            <th className="p-2"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.flatMap((p) =>
-            p.variants.flatMap((v) =>
-              v.sizes.map((s) => {
-                const key = editKey(p._id, v._id, s.size);
-                const value = edits[key] !== undefined ? edits[key] : s.stock;
-                const img = variantImage(p, v);
-                return (
-                  <tr key={key} className="border-b border-brand-ink/5">
-                    <td className="p-2">
-                      <input
-                        type="checkbox"
-                        checked={!!selected[p._id]}
-                        onChange={() => toggleSelect(p._id)}
-                        className="w-4 h-4 accent-[#c2185b]"
-                        title="Select product to share"
-                        aria-label={`Select ${p.name} to share`}
-                      />
-                    </td>
-                    <td className="p-2">
-                      {img ? (
-                        <button
-                          type="button"
-                          onClick={() => setZoomImage({ src: img, alt: `${p.name} - ${v.color}` })}
-                          className="block w-12 h-12 rounded-lg overflow-hidden border border-brand-ink/10 hover:opacity-80 transition-opacity"
-                          title="Click to zoom"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={img}
-                            alt={`${p.name} - ${v.color}`}
-                            className="w-full h-full object-cover"
+      <>
+        {/* ── Mobile: stacked cards ── */}
+        <div className="md:hidden space-y-3 mb-2">
+          {list.map((p) => (
+            <div key={p._id} className="rounded-lg border border-brand-ink/10 bg-white p-3">
+              {/* Product header */}
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={!!selected[p._id]}
+                  onChange={() => toggleSelect(p._id)}
+                  className="w-5 h-5 mt-0.5 shrink-0 accent-[#c2185b]"
+                  aria-label={`Select ${p.name} to share`}
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/product/${p.slug || p._id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-sm font-semibold leading-snug break-words hover:text-brand-magenta"
+                  >
+                    {p.name}
+                  </Link>
+                  <p className="text-xs text-brand-ink/50 mt-0.5 break-all">SKU: {p.sku || '—'}</p>
+                </div>
+              </div>
+
+              {/* Colour variants */}
+              <div className="mt-3 space-y-3">
+                {p.variants.map((v) => (
+                  <div key={v._id} className="border-t border-brand-ink/5 pt-3">
+                    <div className="flex items-center gap-3">
+                      {renderThumb(p, v, 'w-14 h-14')}
+                      <p className="text-sm font-medium">{v.color}</p>
+                    </div>
+
+                    <div className="mt-2 space-y-2">
+                      {v.sizes.map((s) => {
+                        const key = editKey(p._id, v._id, s.size);
+                        const value = edits[key] !== undefined ? edits[key] : s.stock;
+                        return (
+                          <div key={key} className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm">Size {s.size}</p>
+                              <p className="text-[11px] text-brand-ink/50 break-all">{s.sku || '—'}</p>
+                            </div>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              aria-label={`Stock for ${p.name} ${v.color} size ${s.size}`}
+                              className={`w-20 border rounded-lg px-2 py-2 text-base ${value <= 5 ? 'border-brand-magenta text-brand-magenta' : ''}`}
+                              value={value}
+                              onChange={(e) => setStock(p._id, v._id, s.size, e.target.value)}
+                            />
+                            <button
+                              onClick={() => saveRow(p, v, s)}
+                              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-lg border border-brand-ink/10 text-brand-magenta"
+                              aria-label="Save stock"
+                            >
+                              <Save size={18} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Tablet / desktop: table (scrolls sideways if it ever overflows) ── */}
+        <div className="hidden md:block overflow-x-auto mb-2">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="text-left border-b border-brand-ink/10 text-brand-ink/40 text-xs">
+                <th className="p-2 w-8"></th>
+                <th className="p-2">Image</th>
+                <th className="p-2">Product</th>
+                <th className="p-2">Product SKU</th>
+                <th className="p-2">Color</th>
+                <th className="p-2">Size</th>
+                <th className="p-2">Size SKU</th>
+                <th className="p-2">Stock</th>
+                <th className="p-2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.flatMap((p) =>
+                p.variants.flatMap((v) =>
+                  v.sizes.map((s) => {
+                    const key = editKey(p._id, v._id, s.size);
+                    const value = edits[key] !== undefined ? edits[key] : s.stock;
+                    return (
+                      <tr key={key} className="border-b border-brand-ink/5">
+                        <td className="p-2">
+                          <input
+                            type="checkbox"
+                            checked={!!selected[p._id]}
+                            onChange={() => toggleSelect(p._id)}
+                            className="w-4 h-4 accent-[#c2185b]"
+                            title="Select product to share"
+                            aria-label={`Select ${p.name} to share`}
                           />
-                        </button>
-                      ) : (
-                        <div className="w-12 h-12 rounded-lg bg-brand-ink/5 flex items-center justify-center text-[10px] text-brand-ink/30">
-                          No image
-                        </div>
-                      )}
-                    </td>
-                    <td className="p-2">
-                      <Link
-                        href={`/product/${p.slug || p._id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-brand-magenta hover:underline"
-                      >
-                        {p.name}
-                      </Link>
-                    </td>
-                    <td className="p-2 text-xs text-brand-ink/50">{p.sku || '—'}</td>
-                    <td className="p-2">{v.color}</td>
-                    <td className="p-2">{s.size}</td>
-                    <td className="p-2 text-xs text-brand-ink/50">{s.sku || '—'}</td>
-                    <td className="p-2">
-                      <input
-                        type="number"
-                        className={`w-20 border rounded-lg px-2 py-1 text-sm ${value <= 5 ? 'border-brand-magenta text-brand-magenta' : ''}`}
-                        value={value}
-                        onChange={(e) => setStock(p._id, v._id, s.size, e.target.value)}
-                      />
-                    </td>
-                    <td className="p-2">
-                      <button onClick={() => saveRow(p, v, s)} className="text-brand-magenta" aria-label="Save stock">
-                        <Save size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )
-          )}
-        </tbody>
-      </table>
+                        </td>
+                        <td className="p-2">{renderThumb(p, v, 'w-12 h-12')}</td>
+                        <td className="p-2">
+                          <Link
+                            href={`/product/${p.slug || p._id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-brand-magenta hover:underline"
+                          >
+                            {p.name}
+                          </Link>
+                        </td>
+                        <td className="p-2 text-xs text-brand-ink/50">{p.sku || '—'}</td>
+                        <td className="p-2">{v.color}</td>
+                        <td className="p-2">{s.size}</td>
+                        <td className="p-2 text-xs text-brand-ink/50">{s.sku || '—'}</td>
+                        <td className="p-2">
+                          <input
+                            type="number"
+                            className={`w-20 border rounded-lg px-2 py-1 text-sm ${value <= 5 ? 'border-brand-magenta text-brand-magenta' : ''}`}
+                            value={value}
+                            onChange={(e) => setStock(p._id, v._id, s.size, e.target.value)}
+                          />
+                        </td>
+                        <td className="p-2">
+                          <button onClick={() => saveRow(p, v, s)} className="text-brand-magenta" aria-label="Save stock">
+                            <Save size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )
+              )}
+            </tbody>
+          </table>
+        </div>
+      </>
     );
   }
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-brand-magenta mb-5">Inventory</h1>
+      <h1 className="font-display text-xl sm:text-2xl font-bold text-brand-magenta mb-5">Inventory</h1>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        <div className="relative flex-1 min-w-[220px]">
+      {/* Filters: stacked on phones, one row from sm up */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mb-4">
+        <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-ink/40" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name or SKU..."
-            className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-brand-ink/10 outline-none"
+            className="w-full pl-9 pr-8 py-2.5 sm:py-2 text-base sm:text-sm rounded-lg border border-brand-ink/10 outline-none"
           />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-brand-ink/40">
+            <button
+              onClick={() => setSearch('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-brand-ink/40"
+              aria-label="Clear search"
+            >
               <X size={14} />
             </button>
           )}
@@ -379,7 +466,7 @@ export default function AdminInventoryPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-brand-ink/10 outline-none"
+          className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-base sm:text-sm rounded-lg border border-brand-ink/10 outline-none"
         >
           <option value="all">All Categories</option>
           {categories.filter((c) => !c.parent).map((parent) => (
@@ -397,21 +484,21 @@ export default function AdminInventoryPage() {
         <button
           onClick={selectAllFiltered}
           disabled={filteredProducts.length === 0}
-          className="px-3 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-50"
+          className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-50"
         >
           Select all ({Math.min(filteredProducts.length, MAX_SHARE)})
         </button>
       </div>
 
-      {/* Category summary cards */}
+      {/* Category summary cards: swipe sideways on phones, wrap on larger screens */}
       {!loading && (
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex gap-2 mb-6 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 -mx-1 px-1">
           {categories
             .filter((c) => !c.parent)
             .map((parent) => (
               <div
                 key={parent._id}
-                className="px-3 py-2 rounded-lg text-xs border border-brand-ink/10 bg-white"
+                className="shrink-0 px-3 py-2 rounded-lg text-xs border border-brand-ink/10 bg-white"
               >
                 <span className="font-semibold text-brand-magenta">{parent.name}</span>
                 <span className="text-brand-ink/50"> — {categoryCounts.total[parent._id] || 0} products</span>
@@ -425,7 +512,7 @@ export default function AdminInventoryPage() {
       ) : grouped.length === 0 ? (
         <p className="text-center text-brand-ink/40 py-10">No products match your filters.</p>
       ) : (
-        <div className="space-y-4 pb-20">
+        <div className="space-y-4 pb-24">
           {grouped.map(({ parent, directProducts, childGroups }) => {
             const isCollapsed = collapsed[parent._id];
             const parentStock =
@@ -438,13 +525,13 @@ export default function AdminInventoryPage() {
               <div key={parent._id} className="card-soft">
                 <button
                   onClick={() => toggleCollapse(parent._id)}
-                  className="w-full flex items-center justify-between p-3"
+                  className="w-full flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between p-3 text-left"
                 >
                   <span className="flex items-center gap-2 font-display font-bold text-brand-magenta">
                     {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
                     {parent.name}
                   </span>
-                  <span className="text-xs text-brand-ink/50">
+                  <span className="text-xs text-brand-ink/50 pl-6 sm:pl-0">
                     {parentProductCount} products &middot; {parentStock} units in stock
                   </span>
                 </button>
@@ -462,7 +549,7 @@ export default function AdminInventoryPage() {
                       const childStock = childProducts.reduce((s, p) => s + productStock(p), 0);
                       return (
                         <div key={category._id} className="mb-4">
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between mb-2 sm:mb-1">
                             <p className="text-sm font-semibold text-brand-ink/70">{category.name}</p>
                             <p className="text-xs text-brand-ink/40">
                               {childProducts.length} products &middot; {childStock} units in stock
@@ -480,20 +567,21 @@ export default function AdminInventoryPage() {
         </div>
       )}
 
-      {/* Floating WhatsApp share bar */}
+      {/* Floating WhatsApp share bar: full width on phones, centered pill on larger screens */}
       {selectedCount > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 bg-white border border-brand-ink/10 shadow-xl rounded-full px-4 py-2">
-          <span className="text-sm">{selectedCount} selected</span>
+        <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center justify-between sm:justify-start gap-3 bg-white border border-brand-ink/10 shadow-xl rounded-full px-4 py-2">
+          <span className="text-sm whitespace-nowrap">{selectedCount} selected</span>
           <button onClick={() => setSelected({})} className="text-xs text-brand-ink/50 hover:underline">
             Clear
           </button>
           <button
             onClick={shareOnWhatsApp}
             disabled={sharing}
-            className="flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-60"
+            className="flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-60 whitespace-nowrap"
           >
             <MessageCircle size={16} />
-            {sharing ? 'Preparing...' : 'Share on WhatsApp'}
+            {sharing ? 'Preparing...' : 'Share'}
+            <span className="hidden sm:inline">&nbsp;on WhatsApp</span>
           </button>
         </div>
       )}
@@ -501,12 +589,12 @@ export default function AdminInventoryPage() {
       {/* Image zoom modal */}
       {zoomImage && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 sm:p-6"
           onClick={() => setZoomImage(null)}
         >
           <button
             onClick={() => setZoomImage(null)}
-            className="absolute top-4 right-4 text-white/80 hover:text-white"
+            className="absolute top-4 right-4 p-2 text-white/80 hover:text-white"
             aria-label="Close"
           >
             <X size={28} />
