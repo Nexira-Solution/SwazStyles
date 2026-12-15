@@ -43,7 +43,7 @@ const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 // Where the "Explore All Collections" button goes.
 // Change this to your all-products / all-collections page.
-const SHOP_ALL_HREF = '/shop';
+const SHOP_ALL_HREF = '/products';
 
 // ── Product flags ──────────────────────────────────────────────
 // These match the field names in the Product model.
