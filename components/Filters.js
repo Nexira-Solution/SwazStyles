@@ -3,12 +3,12 @@
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const GOLD = '#C49A45';
-const HAIRLINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const GOLD = '#D4AF37';
+const HAIRLINE = '#F0D3DF';   // slightly deeper pink so the lines stay visible on cream
+const BACKGROUND = '#FFF9F4';
 
 export default function Filters({ sort, onSortChange }) {
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function Filters({ sort, onSortChange }) {
   return (
     <div
       className="flex items-center justify-end py-3 px-1"
-      style={{ background: PAPER, borderBottom: `1px solid ${HAIRLINE}` }}
+      style={{ background: BACKGROUND, borderBottom: `1px solid ${HAIRLINE}` }}
     >
       <div className="flex items-center gap-2.5 shrink-0">
         <span

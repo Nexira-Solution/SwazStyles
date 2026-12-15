@@ -8,15 +8,15 @@ import ComboImageGallery from './ComboImageGallery';
 import { ShoppingBag, Zap, Ruler, Minus, Plus, PackageCheck, AlertCircle, ChevronDown } from 'lucide-react';
 import { piecesPerUnit } from '@/lib/comboPieces';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
 // Keep in sync with the rest of the storefront.
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';      // primary actions, prices, active states
-const GOLD = '#C49A45';      // small decorative accent only (gold text on cream is low contrast)
-const WASH = '#F5EFE0';      // light sand tint for selected / soft fills
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';     // primary actions, prices, active states
+const GOLD = '#D4AF37';        // small decorative accent only (gold text on cream is low contrast)
+const WASH = '#FDE7EF';        // light pink tint for selected / soft fills
+const LINE = '#F0D3DF';        // slightly deeper pink so borders stay visible on cream
+const BACKGROUND = '#FFF9F4';
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 const GENERIC_SIZE_CHART = [
@@ -206,7 +206,7 @@ export default function ColorPackSelector({ combo }) {
           savingsPct > 0 && (
             <div
               className="absolute top-3 left-3 text-xs px-2.5 py-1"
-              style={{ background: PAPER, color: TEAL, borderRadius: '2px' }}
+              style={{ background: BACKGROUND, color: PRIMARY, borderRadius: '2px' }}
             >
               {savingsPct}% off
             </div>
@@ -234,13 +234,13 @@ export default function ColorPackSelector({ combo }) {
           {pack ? (
             <>
               <div className="flex items-baseline gap-3">
-                <span className="text-[26px] font-semibold" style={{ color: TEAL }}>{formatINR(pack.price || 0)}</span>
+                <span className="text-[26px] font-semibold" style={{ color: PRIMARY }}>{formatINR(pack.price || 0)}</span>
                 {pack.originalPrice > pack.price && (
                   <span className="line-through text-base" style={{ color: INK_SOFT, opacity: 0.8 }}>{formatINR(pack.originalPrice)}</span>
                 )}
               </div>
               {savings > 0 && (
-                <p className="text-sm mt-1.5" style={{ color: TEAL }}>
+                <p className="text-sm mt-1.5" style={{ color: PRIMARY }}>
                   You save {formatINR(savings)} ({savingsPct}% off)
                 </p>
               )}
@@ -267,16 +267,16 @@ export default function ColorPackSelector({ combo }) {
                     className="p-3 text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
                       borderRadius: '2px',
-                      border: `1px solid ${active ? TEAL : LINE}`,
-                      background: active ? WASH : PAPER,
+                      border: `1px solid ${active ? PRIMARY : LINE}`,
+                      background: active ? WASH : BACKGROUND,
                     }}
                   >
                     <p className="text-sm" style={{ color: INK }}>Pack of {p.size}</p>
-                    <p className="font-semibold text-sm mt-0.5" style={{ color: TEAL }}>{formatINR(p.price)}</p>
+                    <p className="font-semibold text-sm mt-0.5" style={{ color: PRIMARY }}>{formatINR(p.price)}</p>
                     {outOfStock ? (
                       <p className="text-[11px] mt-0.5" style={{ color: INK_SOFT }}>Out of stock</p>
                     ) : (
-                      pctOff > 0 && <p className="text-[11px] mt-0.5" style={{ color: TEAL }}>{pctOff}% off</p>
+                      pctOff > 0 && <p className="text-[11px] mt-0.5" style={{ color: PRIMARY }}>{pctOff}% off</p>
                     )}
                   </button>
                 );
@@ -295,11 +295,11 @@ export default function ColorPackSelector({ combo }) {
             </h3>
             {packSize > 0 && (
               remaining > 0 ? (
-                <span className="text-xs flex items-center gap-1" style={{ color: TEAL }}>
+                <span className="text-xs flex items-center gap-1" style={{ color: PRIMARY }}>
                   <AlertCircle size={12} strokeWidth={2} /> {remaining} more
                 </span>
               ) : (
-                <span className="text-xs flex items-center gap-1" style={{ color: TEAL }}>
+                <span className="text-xs flex items-center gap-1" style={{ color: PRIMARY }}>
                   <PackageCheck size={12} strokeWidth={2} /> Complete
                 </span>
               )
@@ -313,7 +313,7 @@ export default function ColorPackSelector({ combo }) {
           <button
             onClick={() => setShowSizeChart((v) => !v)}
             className="flex items-center gap-1 text-xs mb-3"
-            style={{ color: TEAL }}
+            style={{ color: PRIMARY }}
           >
             <Ruler size={13} strokeWidth={1.75} /> Size chart
             <ChevronDown
@@ -366,7 +366,7 @@ export default function ColorPackSelector({ combo }) {
                     className="p-3 transition-colors"
                     style={{
                       borderRadius: '2px',
-                      border: `1px solid ${isActive ? TEAL : LINE}`,
+                      border: `1px solid ${isActive ? PRIMARY : LINE}`,
                       opacity: colorSoldOut ? 0.45 : 1,
                     }}
                   >
@@ -375,12 +375,12 @@ export default function ColorPackSelector({ combo }) {
                         className="w-6 h-6 rounded-full shrink-0"
                         style={{
                           backgroundColor: c.hex || '#ddd',
-                          boxShadow: isActive ? `0 0 0 2px ${PAPER}, 0 0 0 3.5px ${TEAL}` : `0 0 0 1px ${LINE}`,
+                          boxShadow: isActive ? `0 0 0 2px ${BACKGROUND}, 0 0 0 3.5px ${PRIMARY}` : `0 0 0 1px ${LINE}`,
                         }}
                         title={c.name}
                       />
                       <p className="text-sm flex-1 truncate" style={{ color: INK }}>{c.name}</p>
-                      <span className="text-[11px]" style={{ color: total > 0 ? TEAL : INK_SOFT }}>
+                      <span className="text-[11px]" style={{ color: total > 0 ? PRIMARY : INK_SOFT }}>
                         {colorSoldOut ? 'Out of stock' : total > 0 ? `${total} selected` : c.stock != null ? `${c.stock} left` : ''}
                       </span>
                     </div>
@@ -397,8 +397,8 @@ export default function ColorPackSelector({ combo }) {
                               className="flex flex-col items-center px-2 py-1.5"
                               style={{
                                 borderRadius: '2px',
-                                border: `1px solid ${qty > 0 ? TEAL : LINE}`,
-                                background: qty > 0 ? WASH : PAPER,
+                                border: `1px solid ${qty > 0 ? PRIMARY : LINE}`,
+                                background: qty > 0 ? WASH : BACKGROUND,
                                 opacity: sizeSoldOut ? 0.4 : 1,
                                 minWidth: '88px',
                               }}
@@ -413,7 +413,7 @@ export default function ColorPackSelector({ combo }) {
                                   onClick={() => updateQty(c.name, size, -1)}
                                   aria-label={`Decrease ${c.name} ${size}`}
                                   className="w-6 h-6 rounded-full flex items-center justify-center disabled:opacity-30"
-                                  style={{ border: `1px solid ${LINE}`, color: INK, background: PAPER }}
+                                  style={{ border: `1px solid ${LINE}`, color: INK, background: BACKGROUND }}
                                 >
                                   <Minus size={11} strokeWidth={2} />
                                 </button>
@@ -423,7 +423,7 @@ export default function ColorPackSelector({ combo }) {
                                   onClick={() => updateQty(c.name, size, 1)}
                                   aria-label={`Increase ${c.name} ${size}`}
                                   className="w-6 h-6 rounded-full flex items-center justify-center disabled:opacity-30"
-                                  style={{ border: `1px solid ${LINE}`, color: INK, background: PAPER }}
+                                  style={{ border: `1px solid ${LINE}`, color: INK, background: BACKGROUND }}
                                 >
                                   <Plus size={11} strokeWidth={2} />
                                 </button>
@@ -470,9 +470,9 @@ export default function ColorPackSelector({ combo }) {
               disabled={!canAdd}
               className="flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full active:scale-[0.98] transition-transform disabled:cursor-not-allowed"
               style={{
-                border: `1px solid ${canAdd ? TEAL : LINE}`,
-                color: canAdd ? TEAL : INK_SOFT,
-                background: PAPER,
+                border: `1px solid ${canAdd ? PRIMARY : LINE}`,
+                color: canAdd ? PRIMARY : INK_SOFT,
+                background: BACKGROUND,
               }}
             >
               <ShoppingBag size={16} strokeWidth={1.75} /> Add to cart
@@ -482,8 +482,8 @@ export default function ColorPackSelector({ combo }) {
               disabled={!canAdd}
               className="flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full transition-transform active:scale-[0.98] disabled:cursor-not-allowed"
               style={{
-                background: canAdd ? TEAL : LINE,
-                color: canAdd ? PAPER : INK_SOFT,
+                background: canAdd ? PRIMARY : LINE,
+                color: canAdd ? BACKGROUND : INK_SOFT,
               }}
             >
               <Zap size={16} fill="currentColor" strokeWidth={0} /> Buy now
@@ -498,7 +498,7 @@ export default function ColorPackSelector({ combo }) {
       {/* Mobile sticky CTA */}
       <div
         className="sm:hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-3"
-        style={{ background: PAPER, borderTop: `1px solid ${LINE}` }}
+        style={{ background: BACKGROUND, borderTop: `1px solid ${LINE}` }}
       >
         {helperText && (
           <p className="text-xs text-center mb-2" style={{ color: INK_SOFT }}>{helperText}</p>
@@ -509,9 +509,9 @@ export default function ColorPackSelector({ combo }) {
             disabled={!canAdd}
             className="flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full active:scale-[0.98] transition-transform disabled:cursor-not-allowed"
             style={{
-              border: `1px solid ${canAdd ? TEAL : LINE}`,
-              color: canAdd ? TEAL : INK_SOFT,
-              background: PAPER,
+              border: `1px solid ${canAdd ? PRIMARY : LINE}`,
+              color: canAdd ? PRIMARY : INK_SOFT,
+              background: BACKGROUND,
             }}
           >
             <ShoppingBag size={16} strokeWidth={1.75} /> Add
@@ -521,8 +521,8 @@ export default function ColorPackSelector({ combo }) {
             disabled={!canAdd}
             className="flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full transition-transform active:scale-[0.98] disabled:cursor-not-allowed"
             style={{
-              background: canAdd ? TEAL : LINE,
-              color: canAdd ? PAPER : INK_SOFT,
+              background: canAdd ? PRIMARY : LINE,
+              color: canAdd ? BACKGROUND : INK_SOFT,
             }}
           >
             <Zap size={16} fill="currentColor" strokeWidth={0} /> Buy now

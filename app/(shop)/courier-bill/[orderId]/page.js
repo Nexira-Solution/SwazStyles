@@ -6,13 +6,14 @@ import { formatINR } from '@/lib/utils';
 import PrintButton from '@/components/PrintButton';
 import PrintStyles from '@/components/PrintStyles';
 
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';
-const INK_SOFT = '#6B7F7C';
-const PEACH_LIGHT = '#E7DCC5';
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const SAGE = '#064E4A';
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const BLUSH = '#FDE7EF';
+const LINE = '#F6CFDD';   // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
+const PRIMARY = '#6B0D3B';
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 export default async function CourierBillPage({ params }) {
@@ -30,7 +31,7 @@ export default async function CourierBillPage({ params }) {
 
   // Use the logo saved in settings, else fall back to a file in /public
   const logoSrc = settings?.logoUrl || settings?.logo || '/logo.png';
-  const storeName = settings?.storeName || 'Shea Fashions';
+  const storeName = settings?.storeName || 'Swaz Styles';
 
   return (
     <>
@@ -57,14 +58,14 @@ export default async function CourierBillPage({ params }) {
           </div>
           <span
             className="text-[11px] font-mono px-2.5 py-1"
-            style={{ background: PEACH_LIGHT, color: SAGE, borderRadius: '2px' }}
+            style={{ background: BLUSH, color: PRIMARY, borderRadius: '2px' }}
           >
             {order.orderNumber}
           </span>
         </div>
 
         {/* TO (first, most prominent) */}
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-1.5" style={{ color: SAGE }}>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-1.5" style={{ color: PRIMARY }}>
           To
         </p>
         <p className="text-base font-semibold" style={{ color: INK }}>{order.customer?.name}</p>
@@ -82,7 +83,7 @@ export default async function CourierBillPage({ params }) {
         )}
 
         {/* FROM */}
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] mt-5 mb-1.5" style={{ color: SAGE }}>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] mt-5 mb-1.5" style={{ color: PRIMARY }}>
           From
         </p>
         <p className="text-sm" style={{ color: INK }}>{storeName}</p>
@@ -98,7 +99,7 @@ export default async function CourierBillPage({ params }) {
             <span style={{ color: INK_SOFT }}>Payment</span>
             <span
               className={order.paymentMethod === 'cod' ? 'font-semibold' : ''}
-              style={{ color: order.paymentMethod === 'cod' ? SAGE : INK }}
+              style={{ color: order.paymentMethod === 'cod' ? PRIMARY : INK }}
             >
               {order.paymentMethod === 'cod' ? `COD - ${formatINR(order.total)}` : 'Prepaid'}
             </span>

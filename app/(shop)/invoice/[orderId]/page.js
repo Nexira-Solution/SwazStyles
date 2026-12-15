@@ -6,13 +6,14 @@ import { formatINR } from '@/lib/utils';
 import PrintButton from '@/components/PrintButton';
 import PrintStyles from '@/components/PrintStyles';
 
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';          // primary text
-const INK_SOFT = '#6B7F7C';     // muted text (derived teal-gray)
-const PEACH = '#C49A45';        // accent (gold) - used for the total's divider
-const LINE = '#E7DCC5';         // borders (sand)
-const PAPER = '#FFFDF5';        // page background (cream)
-const SAGE = '#064E4A';         // deep teal (labels, discount, total)
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';          // primary text
+const INK_SOFT = '#6C6C6C';     // muted text
+const GOLD = '#D4AF37';         // accent - used for the total's divider
+const LINE = '#F6CFDD';         // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';        // page background
+const PRIMARY = '#6B0D3B';      // labels, discount, total
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 export default async function InvoicePage({ params }) {
@@ -31,13 +32,13 @@ export default async function InvoicePage({ params }) {
         <div className="flex justify-between items-start pb-5 mb-6" style={{ borderBottom: `1px solid ${LINE}` }}>
           <div>
             <h1 className="text-[22px]" style={{ fontFamily: FONT_SERIF, color: INK }}>
-              {settings?.storeName || 'Tirupur Clothing Hub'}
+              {settings?.storeName || 'Swaz Styles'}
             </h1>
             <p className="text-sm mt-1" style={{ color: INK_SOFT }}>{settings?.address || 'Tamil Nadu'}</p>
             <p className="text-sm" style={{ color: INK_SOFT }}>WhatsApp: +{settings?.whatsapp}</p>
           </div>
           <div className="text-right">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: SAGE }}>Invoice</h2>
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: PRIMARY }}>Invoice</h2>
             <p className="text-sm mt-1.5" style={{ color: INK }}>{order.orderNumber}</p>
             <p className="text-sm" style={{ color: INK_SOFT }}>{new Date(order.createdAt).toLocaleDateString('en-IN')}</p>
           </div>
@@ -45,14 +46,14 @@ export default async function InvoicePage({ params }) {
 
         <div className="grid grid-cols-2 gap-6 mb-8 text-sm">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-2" style={{ color: SAGE }}>Billed To</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-2" style={{ color: PRIMARY }}>Billed To</p>
             <p style={{ color: INK }}>{order.customer?.name}</p>
             <p style={{ color: INK_SOFT }}>{order.customer?.phone}</p>
             <p style={{ color: INK_SOFT }}>{order.shippingAddress?.line1}, {order.shippingAddress?.line2}</p>
             <p style={{ color: INK_SOFT }}>{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.pincode}</p>
           </div>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-2" style={{ color: SAGE }}>Payment</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-2" style={{ color: PRIMARY }}>Payment</p>
             <p style={{ color: INK_SOFT }}>Method: <span style={{ color: INK }}>{order.paymentMethod === 'razorpay' ? 'Online Payment' : 'Cash on Delivery'}</span></p>
             <p style={{ color: INK_SOFT }}>Status: <span style={{ color: INK }}>{order.paymentStatus}</span></p>
           </div>
@@ -61,11 +62,11 @@ export default async function InvoicePage({ params }) {
         <table className="w-full text-sm border-collapse mb-8">
           <thead>
             <tr style={{ borderBottom: `1px solid ${LINE}` }} className="text-left">
-              <th className="py-2.5 text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: SAGE }}>Item</th>
-              <th className="py-2.5 text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: SAGE }}>Color/Size</th>
-              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: SAGE }}>Price</th>
-              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: SAGE }}>Qty</th>
-              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: SAGE }}>Total</th>
+              <th className="py-2.5 text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: PRIMARY }}>Item</th>
+              <th className="py-2.5 text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: PRIMARY }}>Color/Size</th>
+              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: PRIMARY }}>Price</th>
+              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: PRIMARY }}>Qty</th>
+              <th className="py-2.5 text-right text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: PRIMARY }}>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -87,7 +88,7 @@ export default async function InvoicePage({ params }) {
               <span>Subtotal</span><span>{formatINR(order.subtotal)}</span>
             </div>
             {order.discount > 0 && (
-              <div className="flex justify-between" style={{ color: SAGE }}>
+              <div className="flex justify-between" style={{ color: PRIMARY }}>
                 <span>Discount {order.couponCode && `(${order.couponCode})`}</span>
                 <span>-{formatINR(order.discount)}</span>
               </div>
@@ -97,7 +98,7 @@ export default async function InvoicePage({ params }) {
             </div>
             <div
               className="flex justify-between text-base pt-2 mt-1 font-semibold"
-              style={{ color: SAGE, borderTop: `2px solid ${PEACH}`, fontFamily: FONT_SERIF }}
+              style={{ color: PRIMARY, borderTop: `2px solid ${GOLD}`, fontFamily: FONT_SERIF }}
             >
               <span>Total</span><span>{formatINR(order.total)}</span>
             </div>

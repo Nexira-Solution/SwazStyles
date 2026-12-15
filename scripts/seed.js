@@ -33,11 +33,11 @@ async function main() {
   const Settings = mongoose.models.Settings || mongoose.model('Settings', SettingsSchema);
 
   // 1. Admin account
-  const email = (process.env.ADMIN_EMAIL || 'admin@tirupurcotton.com').toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || 'swathivasu1505@gmail.com').toLowerCase();
   const existingAdmin = await Admin.findOne({ email });
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'ChangeMe123!', 10);
-    await Admin.create({ name: 'Admin', email, passwordHash, role: 'owner' });
+    await Admin.create({ name: 'Swathi Vasu', email, passwordHash, role: 'owner' });
     console.log(`Created admin account: ${email}`);
   } else {
     console.log('Admin account already exists, skipping.');
@@ -70,20 +70,19 @@ async function main() {
     {
       $set: {
         key: 'global',
-        storeName: 'Shea Fashions',
-        businessUnitOf: 'Aari by SHEA',
-        tagline: 'A unit of Shea Fashions',
-        whatsapp: '919092955054',
-        phone: '9092955054',
-        phone2: '9500578743',
-        sheaFashionsPhone: '9092955054',
-        instagram: 'Aari by SHEA',
-        address: '7/7, Opp. Mariyamman Kovil Gate, Samundipuram Bus Stop, Gandhi Nagar PO, Tirupur - 641603',
+        storeName: 'Swaz Styles',
+        ownerName: 'Swathi Vasu',
+        email: 'swathivasu1505@gmail.com',
+        whatsapp: '917200600966',
+        phone: '7200600966',
+        address: '44E, Renganathan Kovil Street, Chettiyarpatti, Dhalavaipuram - 626122',
         shippingFee: 49,
         freeShippingAbove: 999,
-        seoTitle: 'Aari by SHEA | A unit of Shea Fashions, Tirupur',
-        seoDescription: 'Shop trendy women kurtis, salwar sets and nighties from Aari by SHEA (a unit of Shea Fashions), Tirupur.'
-      }
+        seoTitle: 'Swaz Styles | Women’s Kurtis, Salwar Sets & Nighties',
+        seoDescription: 'Shop trendy women’s kurtis, salwar sets and nighties from Swaz Styles, Dhalavaipuram.'
+      },
+      // Remove old Shea Fashions / Aari by SHEA fields from the saved settings
+      $unset: { businessUnitOf: '', tagline: '', phone2: '', sheaFashionsPhone: '', instagram: '' }
     },
     { upsert: true, new: true }
   );

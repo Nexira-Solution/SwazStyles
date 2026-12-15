@@ -3,17 +3,19 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 
-const GOLD = '#C9A227';
-const INK = '#000000';
-const INK_SOFT = '#6B6B6B';
-const LINE = '#E8E8E8';
+const PRIMARY = '#6B0D3B';
+const GOLD = '#D4AF37';
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const LINE = '#F6CFDD'; // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP || '919344430878';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP || '917200600966';
 
 const FALLBACK_PRODUCTS = ['Kurtis', 'Nighties', 'Innerwear', 'Other'];
 
 const inputClass =
-  'w-full px-4 py-3 text-sm bg-transparent outline-none transition-colors focus:border-black';
+  'w-full px-4 py-3 text-sm bg-transparent outline-none transition-colors focus:border-[#6B0D3B]';
 
 const inputStyle = { color: INK, border: `1px solid ${LINE}` };
 
@@ -103,7 +105,7 @@ export default function BulkEnquiryPage() {
     <main className="max-w-xl mx-auto px-4 py-10 sm:py-14">
       <h1
         className="text-2xl sm:text-3xl text-center tracking-[2px] uppercase mb-2"
-        style={{ color: INK }}
+        style={{ color: PRIMARY }}
       >
         Bulk Order Enquiry
       </h1>
@@ -216,7 +218,7 @@ export default function BulkEnquiryPage() {
           <label className="flex items-start gap-2.5 text-[13px] cursor-pointer" style={{ color: INK }}>
             <input
               type="checkbox"
-              className="mt-0.5 w-4 h-4 accent-black shrink-0"
+              className="mt-0.5 w-4 h-4 accent-[#6B0D3B] shrink-0"
               checked={form.agree}
               onChange={(e) => update('agree', e.target.checked)}
             />
@@ -227,7 +229,7 @@ export default function BulkEnquiryPage() {
         <button
           type="submit"
           className="w-full flex items-center justify-center gap-2 py-3.5 text-sm font-medium tracking-[1.5px] uppercase transition-opacity hover:opacity-85"
-          style={{ background: INK, color: '#fff', borderBottom: `2px solid ${GOLD}` }}
+          style={{ background: PRIMARY, color: PAPER, borderBottom: `2px solid ${GOLD}` }}
         >
           <MessageCircle size={16} strokeWidth={1.75} />
           Submit

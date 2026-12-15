@@ -1,14 +1,14 @@
 'use client';
 
-// Design tokens — same teal / gold / cream system as the rest of the storefront.
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';       // selected chips, low-stock notes
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const WASH = '#F5EFE0';       // image placeholder fill (light sand tint)
-const DISABLED = '#C9BFA6';   // text on sold-out options
+// Design tokens — same burgundy / pink / gold system as the rest of the storefront.
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';      // selected chips, low-stock notes
+const LINE = '#F0D3DF';         // slightly deeper pink so borders stay visible on cream
+const BACKGROUND = '#FFF9F4';
+const WASH = '#FDE7EF';         // image placeholder fill (light pink tint)
+const DISABLED = '#B8A5AF';     // text on sold-out options (muted plum-grey)
 
 function AddonSelector({ label, options, activeId, onChange, formatINR }) {
   if (!options?.length) return null;
@@ -25,9 +25,9 @@ function AddonSelector({ label, options, activeId, onChange, formatINR }) {
           className="h-9 px-3 text-sm font-medium transition-colors"
           style={{
             borderRadius: '4px',
-            border: `1px solid ${!activeId ? TEAL : LINE}`,
-            background: !activeId ? TEAL : PAPER,
-            color: !activeId ? PAPER : INK,
+            border: `1px solid ${!activeId ? PRIMARY : LINE}`,
+            background: !activeId ? PRIMARY : BACKGROUND,
+            color: !activeId ? BACKGROUND : INK,
           }}
         >
           None
@@ -45,9 +45,9 @@ function AddonSelector({ label, options, activeId, onChange, formatINR }) {
               className="flex items-center gap-2 h-9 pl-1.5 pr-3 text-sm font-medium transition-colors"
               style={{
                 borderRadius: '4px',
-                border: `1px solid ${outOfStock ? LINE : isActive ? TEAL : LINE}`,
-                background: isActive ? TEAL : PAPER,
-                color: outOfStock ? DISABLED : isActive ? PAPER : INK,
+                border: `1px solid ${outOfStock ? LINE : isActive ? PRIMARY : LINE}`,
+                background: isActive ? PRIMARY : BACKGROUND,
+                color: outOfStock ? DISABLED : isActive ? BACKGROUND : INK,
                 textDecoration: outOfStock ? 'line-through' : 'none',
                 cursor: outOfStock ? 'not-allowed' : 'pointer',
               }}
@@ -75,7 +75,7 @@ function AddonSelector({ label, options, activeId, onChange, formatINR }) {
         </div>
       )}
       {active && active.stock > 0 && active.stock <= 5 && (
-        <p className="mt-2 text-xs font-medium" style={{ color: TEAL }}>
+        <p className="mt-2 text-xs font-medium" style={{ color: PRIMARY }}>
           Only {active.stock} left in stock
         </p>
       )}
@@ -192,9 +192,9 @@ export default function ColorSizeSelector({
                 className={`${showSizePrices ? 'min-w-[64px] h-[48px] px-3 flex flex-col items-center justify-center leading-tight' : 'min-w-[40px] h-[36px] px-2.5'} text-sm font-medium transition-colors`}
                 style={{
                   borderRadius: '4px',
-                  border: `1px solid ${outOfStock ? LINE : active ? TEAL : LINE}`,
-                  background: active ? TEAL : PAPER,
-                  color: outOfStock ? DISABLED : active ? PAPER : INK,
+                  border: `1px solid ${outOfStock ? LINE : active ? PRIMARY : LINE}`,
+                  background: active ? PRIMARY : BACKGROUND,
+                  color: outOfStock ? DISABLED : active ? BACKGROUND : INK,
                   textDecoration: outOfStock ? 'line-through' : 'none',
                   cursor: outOfStock ? 'not-allowed' : 'pointer',
                 }}
@@ -211,7 +211,7 @@ export default function ColorSizeSelector({
         </div>
 
         {activeSize && sizeStock(activeSize) <= 5 && sizeStock(activeSize) > 0 && (
-          <p className="mt-2.5 text-xs font-medium" style={{ color: TEAL }}>
+          <p className="mt-2.5 text-xs font-medium" style={{ color: PRIMARY }}>
             Only {sizeStock(activeSize)} left in stock
           </p>
         )}
@@ -246,9 +246,9 @@ export default function ColorSizeSelector({
                   className="h-[36px] px-3 text-sm font-medium transition-colors"
                   style={{
                     borderRadius: '4px',
-                    border: `1px solid ${active ? TEAL : LINE}`,
-                    background: active ? TEAL : PAPER,
-                    color: active ? PAPER : INK,
+                    border: `1px solid ${active ? PRIMARY : LINE}`,
+                    background: active ? PRIMARY : BACKGROUND,
+                    color: active ? BACKGROUND : INK,
                     cursor: 'pointer',
                   }}
                 >
@@ -274,9 +274,9 @@ export default function ColorSizeSelector({
                   className="h-[36px] px-3 text-sm font-medium transition-colors"
                   style={{
                     borderRadius: '4px',
-                    border: `1px solid ${active ? TEAL : LINE}`,
-                    background: active ? TEAL : PAPER,
-                    color: active ? PAPER : INK,
+                    border: `1px solid ${active ? PRIMARY : LINE}`,
+                    background: active ? PRIMARY : BACKGROUND,
+                    color: active ? BACKGROUND : INK,
                     cursor: 'pointer',
                   }}
                 >

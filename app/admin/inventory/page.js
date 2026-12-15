@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { Save, Search, X, ChevronDown, ChevronRight } from 'lucide-react';
+import { Save, Search, X, ChevronDown, ChevronRight, MessageCircle } from 'lucide-react';
+
+const MAX_SHARE = 10;
 
 export default function AdminInventoryPage() {
   const [products, setProducts] = useState([]);
@@ -17,6 +19,10 @@ export default function AdminInventoryPage() {
 
   // --- Image zoom modal state ---
   const [zoomImage, setZoomImage] = useState(null); // { src, alt } | null
+
+  // --- WhatsApp bulk share state ---
+  const [selected, setSelected] = useState({}); // productId -> true
+  const [sharing, setSharing] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -161,11 +167,107 @@ export default function AdminInventoryPage() {
     setCollapsed((c) => ({ ...c, [id]: !c[id] }));
   }
 
-  function ProductStockTable({ list }) {
+  // ---------------------------------------------------------------------------
+  // WhatsApp bulk share
+  // ---------------------------------------------------------------------------
+  const selectedCount = Object.values(selected).filter(Boolean).length;
+
+  function toggleSelect(id) {
+    setSelected((s) => {
+      if (s[id]) {
+        const next = { ...s };
+        delete next[id];
+        return next;
+      }
+      if (Object.keys(s).length >= MAX_SHARE) {
+        toast.error(`You can share up to ${MAX_SHARE} products at a time`);
+        return s;
+      }
+      return { ...s, [id]: true };
+    });
+  }
+
+  function selectAllFiltered() {
+    const next = {};
+    filteredProducts.slice(0, MAX_SHARE).forEach((p) => { next[p._id] = true; });
+    setSelected(next);
+    if (filteredProducts.length > MAX_SHARE) toast(`Selected the first ${MAX_SHARE} products`);
+  }
+
+  function productMainImage(p) {
+    return p.images?.[0] || p.variants?.find((v) => v.images?.[0])?.images?.[0] || null;
+  }
+
+  function buildShareText(items) {
+    const origin = window.location.origin;
+    return items
+      .map((p, i) => {
+        const desc = (p.description || '').replace(/<[^>]+>/g, '').trim();
+        const shortDesc = desc.length > 300 ? desc.slice(0, 297) + '...' : desc;
+        return [
+          `*${i + 1}. ${p.name}*`,
+          shortDesc,
+          `${origin}/product/${p.slug || p._id}`,
+        ].filter(Boolean).join('\n');
+      })
+      .join('\n\n');
+  }
+
+  function openWhatsAppText(text) {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  }
+
+  async function shareOnWhatsApp() {
+    const items = products.filter((p) => selected[p._id]);
+    if (!items.length) return toast.error('Select at least one product');
+
+    setSharing(true);
+    const text = buildShareText(items);
+
+    try {
+      // 1) Native share with images (works on most phones)
+      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.share) {
+        const files = (
+          await Promise.all(
+            items.map(async (p) => {
+              const src = productMainImage(p);
+              if (!src) return null;
+              try {
+                const blob = await (await fetch(src)).blob();
+                const ext = (blob.type.split('/')[1] || 'jpg').split('+')[0];
+                const safeName = (p.slug || p.name || 'product').replace(/[^a-z0-9-_]/gi, '_');
+                return new File([blob], `${safeName}.${ext}`, { type: blob.type });
+              } catch {
+                return null; // CORS or network issue -> skip this image
+              }
+            })
+          )
+        ).filter(Boolean);
+
+        if (files.length && navigator.canShare({ files })) {
+          await navigator.share({ files, text });
+          return;
+        }
+      }
+
+      // 2) Fallback: text only via wa.me (desktop / unsupported browsers)
+      openWhatsAppText(text);
+      toast("Images can't be attached from this device. Shared name, description and link instead.");
+    } catch (err) {
+      // Closing the share sheet is not an error
+      if (err?.name !== 'AbortError') openWhatsAppText(text);
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  // Rendered via a plain function (not a nested component) so inputs keep focus while typing
+  function renderStockTable(list) {
     return (
       <table className="w-full text-sm mb-2">
         <thead>
           <tr className="text-left border-b border-brand-ink/10 text-brand-ink/40 text-xs">
+            <th className="p-2 w-8"></th>
             <th className="p-2">Image</th>
             <th className="p-2">Product</th>
             <th className="p-2">Product SKU</th>
@@ -185,6 +287,16 @@ export default function AdminInventoryPage() {
                 const img = variantImage(p, v);
                 return (
                   <tr key={key} className="border-b border-brand-ink/5">
+                    <td className="p-2">
+                      <input
+                        type="checkbox"
+                        checked={!!selected[p._id]}
+                        onChange={() => toggleSelect(p._id)}
+                        className="w-4 h-4 accent-[#c2185b]"
+                        title="Select product to share"
+                        aria-label={`Select ${p.name} to share`}
+                      />
+                    </td>
                     <td className="p-2">
                       {img ? (
                         <button
@@ -229,7 +341,7 @@ export default function AdminInventoryPage() {
                       />
                     </td>
                     <td className="p-2">
-                      <button onClick={() => saveRow(p, v, s)} className="text-brand-magenta">
+                      <button onClick={() => saveRow(p, v, s)} className="text-brand-magenta" aria-label="Save stock">
                         <Save size={16} />
                       </button>
                     </td>
@@ -281,6 +393,14 @@ export default function AdminInventoryPage() {
             </optgroup>
           ))}
         </select>
+
+        <button
+          onClick={selectAllFiltered}
+          disabled={filteredProducts.length === 0}
+          className="px-3 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-50"
+        >
+          Select all ({Math.min(filteredProducts.length, MAX_SHARE)})
+        </button>
       </div>
 
       {/* Category summary cards */}
@@ -305,7 +425,7 @@ export default function AdminInventoryPage() {
       ) : grouped.length === 0 ? (
         <p className="text-center text-brand-ink/40 py-10">No products match your filters.</p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 pb-20">
           {grouped.map(({ parent, directProducts, childGroups }) => {
             const isCollapsed = collapsed[parent._id];
             const parentStock =
@@ -334,7 +454,7 @@ export default function AdminInventoryPage() {
                     {directProducts.length > 0 && (
                       <div className="mb-3">
                         <p className="text-xs font-semibold text-brand-ink/40 mb-1">Uncategorized within {parent.name}</p>
-                        <ProductStockTable list={directProducts} />
+                        {renderStockTable(directProducts)}
                       </div>
                     )}
 
@@ -348,7 +468,7 @@ export default function AdminInventoryPage() {
                               {childProducts.length} products &middot; {childStock} units in stock
                             </p>
                           </div>
-                          <ProductStockTable list={childProducts} />
+                          {renderStockTable(childProducts)}
                         </div>
                       );
                     })}
@@ -357,6 +477,24 @@ export default function AdminInventoryPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Floating WhatsApp share bar */}
+      {selectedCount > 0 && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 bg-white border border-brand-ink/10 shadow-xl rounded-full px-4 py-2">
+          <span className="text-sm">{selectedCount} selected</span>
+          <button onClick={() => setSelected({})} className="text-xs text-brand-ink/50 hover:underline">
+            Clear
+          </button>
+          <button
+            onClick={shareOnWhatsApp}
+            disabled={sharing}
+            className="flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-60"
+          >
+            <MessageCircle size={16} />
+            {sharing ? 'Preparing...' : 'Share on WhatsApp'}
+          </button>
         </div>
       )}
 

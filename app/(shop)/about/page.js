@@ -4,12 +4,14 @@ import { dbConnect } from '@/lib/mongodb';
 import Category from '@/models/Category';
 
 // Same tokens as Navbar / CouponMarquee
-const TEAL = '#064E4A';
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const GOLD = '#C49A45';
-const HAIRLINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+const PRIMARY = '#6B0D3B';
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const GOLD = '#D4AF37';
+const GOLD_DARK = '#A8871F'; // text-safe gold for small text on cream (derived)
+const HAIRLINE = '#F6CFDD'; // borders and dividers, visible on cream (derived)
+const BLUSH = '#FDE7EF'; // soft text on the primary background
+const PAPER = '#FFF9F4';
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 // Refresh the shop button's category at most once an hour
@@ -71,7 +73,7 @@ export default async function AboutPage() {
     <main style={{ background: PAPER, color: INK }}>
       {/* Intro */}
       <section className="max-w-3xl mx-auto px-6 pt-16 pb-12 sm:pt-24 sm:pb-16 text-center">
-        <p className="text-[15px] mb-4" style={{ color: GOLD, fontFamily: FONT_SERIF, fontStyle: 'italic' }}>
+        <p className="text-[15px] mb-4" style={{ color: GOLD_DARK, fontFamily: FONT_SERIF, fontStyle: 'italic' }}>
           Sculpt Ur Wardrobe
         </p>
         <h1
@@ -90,7 +92,7 @@ export default async function AboutPage() {
       {/* Founder story */}
       <section style={{ borderTop: `1px solid ${HAIRLINE}`, borderBottom: `1px solid ${HAIRLINE}` }}>
         <div className="max-w-3xl mx-auto px-6 py-14 sm:py-20">
-          <h2 className="text-[26px] sm:text-[30px] mb-6" style={{ fontFamily: FONT_SERIF, color: TEAL }}>
+          <h2 className="text-[26px] sm:text-[30px] mb-6" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
             Hi, I&rsquo;m Jeni Jacob
           </h2>
           <div
@@ -131,7 +133,7 @@ export default async function AboutPage() {
         <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {HIGHLIGHTS.map((item) => (
             <li key={item.title} className="pl-4" style={{ borderLeft: `2px solid ${GOLD}` }}>
-              <h3 className="text-[17px] mb-1.5" style={{ fontFamily: FONT_SERIF, color: TEAL }}>
+              <h3 className="text-[17px] mb-1.5" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
                 {item.title}
               </h3>
               <p className="text-[14px] leading-[1.75]" style={{ color: INK_FAINT }}>
@@ -143,12 +145,12 @@ export default async function AboutPage() {
       </section>
 
       {/* Call to action */}
-      <section style={{ background: TEAL }}>
+      <section style={{ background: PRIMARY }}>
         <div className="max-w-3xl mx-auto px-6 py-14 sm:py-16 text-center">
           <h2 className="text-[26px] sm:text-[30px] mb-3" style={{ fontFamily: FONT_SERIF, color: PAPER }}>
             Find something for your wardrobe
           </h2>
-          <p className="text-[15px] leading-[1.8] mb-8" style={{ color: HAIRLINE }}>
+          <p className="text-[15px] leading-[1.8] mb-8" style={{ color: BLUSH }}>
             Browse the latest collections, or message us for custom and bulk orders.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -164,7 +166,7 @@ export default async function AboutPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium transition-opacity hover:opacity-90"
-              style={{ border: `1px solid ${HAIRLINE}`, color: PAPER, borderRadius: '4px' }}
+              style={{ border: `1px solid ${BLUSH}`, color: PAPER, borderRadius: '4px' }}
             >
               <MessageCircle size={16} strokeWidth={1.75} /> Chat on WhatsApp
             </a>

@@ -5,9 +5,9 @@ import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const BACKGROUND = '#FFF9F4';
 
 export default function SizeChartModal({ images, onClose }) {
   const [index, setIndex] = useState(0);
@@ -18,19 +18,19 @@ export default function SizeChartModal({ images, onClose }) {
     <div
       onClick={onClose}
       className="fixed inset-0 flex items-center justify-center p-6"
-      style={{ background: 'rgba(23,42,41,0.88)', zIndex: 10000 }}
+      style={{ background: 'rgba(46,26,39,0.88)', zIndex: 10000 }}
     >
       <div className="relative w-full max-w-md" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={onClose}
           className="absolute -top-11 right-0 sm:-top-2 sm:-right-11 w-9 h-9 flex items-center justify-center rounded-full"
-          style={{ background: 'rgba(255,253,245,0.15)', color: PAPER }}
+          style={{ background: 'rgba(255,249,244,0.15)', color: BACKGROUND }}
           aria-label="Close size chart"
         >
           <X size={20} />
         </button>
 
-        <div className="relative w-full aspect-square" style={{ background: PAPER, borderRadius: '4px', overflow: 'hidden' }}>
+        <div className="relative w-full aspect-square" style={{ background: BACKGROUND, borderRadius: '4px', overflow: 'hidden' }}>
           <Image
             src={images[index]}
             alt={`Size chart ${index + 1} of ${images.length}`}

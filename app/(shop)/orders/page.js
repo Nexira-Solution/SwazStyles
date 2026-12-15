@@ -6,27 +6,30 @@ import toast from 'react-hot-toast';
 import { Package, Phone, Truck, Star, X, Loader2, ImagePlus, CheckCircle2 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';          // primary text
-const INK_SOFT = '#6B7F7C';     // muted text (derived teal-gray)
-const PEACH = '#C49A45';        // accent (gold) - stars, icons, dashed borders
-const PEACH_LIGHT = '#E7DCC5';  // accent background (sand)
-const PEACH_WASH = '#F4ECD8';   // lighter sand tint (image placeholders, status chips)
-const LINE = '#E7DCC5';         // borders (sand)
-const PAPER = '#FFFDF5';        // page background (cream)
-const SAGE = '#064E4A';         // deep teal (buttons, prices, success)
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';          // primary text
+const INK_SOFT = '#6C6C6C';     // muted text
+const GOLD = '#D4AF37';         // accent - stars, icons, dashed borders
+const BLUSH = '#FDE7EF';        // accent background (light pink)
+const BLUSH_WASH = '#FFF3F7';   // lighter pink tint (image placeholders, status chips) (derived)
+const LINE = '#F6CFDD';         // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';        // page background
+const PRIMARY = '#6B0D3B';      // buttons, prices, success
 const RUST = '#B0503A';         // errors / cancelled (kept for clear warning color)
-const GOLD_DARK = '#8A6A22';    // darker gold for readable accent text on light tints
+const GOLD_DARK = '#8A6D12';    // darker gold for readable accent text on light tints (derived)
+const NEUTRAL_WASH = '#F6EEF1'; // neutral chip background (derived)
+const LAVENDER_WASH = '#EBDDF3';// delivered chip background, tint of accent #C9A0DC (derived)
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 const STATUS_STYLES = {
-  placed:    { color: INK_SOFT,  background: '#F1EBDC' },
-  confirmed: { color: GOLD_DARK, background: PEACH_WASH },
-  packed:    { color: GOLD_DARK, background: PEACH_WASH },
-  shipped:   { color: INK,       background: PEACH_LIGHT },
-  delivered: { color: SAGE,      background: '#DCEBE8' },
+  placed:    { color: INK_SOFT,  background: NEUTRAL_WASH },
+  confirmed: { color: GOLD_DARK, background: BLUSH_WASH },
+  packed:    { color: GOLD_DARK, background: BLUSH_WASH },
+  shipped:   { color: INK,       background: BLUSH },
+  delivered: { color: PRIMARY,   background: LAVENDER_WASH },
   cancelled: { color: RUST,      background: '#FBEAE6' },
-  returned:  { color: INK_SOFT,  background: '#F1EBDC' },
+  returned:  { color: INK_SOFT,  background: NEUTRAL_WASH },
 };
 
 function ReviewForm({ order, item, phone, onDone }) {
@@ -81,7 +84,7 @@ function ReviewForm({ order, item, phone, onDone }) {
   }
 
   return (
-    <div className="p-3.5 mt-2" style={{ background: PEACH_LIGHT, borderRadius: '4px' }}>
+    <div className="p-3.5 mt-2" style={{ background: BLUSH, borderRadius: '4px' }}>
       <div className="flex items-center justify-between mb-2.5">
         <span className="text-xs" style={{ color: INK }}>Rate {item.name}</span>
         <button onClick={onDone} type="button">
@@ -94,7 +97,7 @@ function ReviewForm({ order, item, phone, onDone }) {
             <Star
               size={18}
               strokeWidth={1.5}
-              style={{ color: PEACH, fill: i < rating ? PEACH : 'transparent' }}
+              style={{ color: GOLD, fill: i < rating ? GOLD : 'transparent' }}
             />
           </button>
         ))}
@@ -113,7 +116,7 @@ function ReviewForm({ order, item, phone, onDone }) {
         ))}
         <label
           className="w-11 h-11 flex items-center justify-center cursor-pointer"
-          style={{ border: `1px dashed ${PEACH}`, borderRadius: '3px', color: INK_SOFT }}
+          style={{ border: `1px dashed ${GOLD}`, borderRadius: '3px', color: INK_SOFT }}
         >
           {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} strokeWidth={1.5} />}
           <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} disabled={uploading} />
@@ -123,7 +126,7 @@ function ReviewForm({ order, item, phone, onDone }) {
         onClick={submit}
         disabled={submitting}
         className="text-xs font-medium px-4 py-2 transition-opacity active:opacity-80 disabled:opacity-50"
-        style={{ background: SAGE, color: PAPER, borderRadius: '3px' }}
+        style={{ background: PRIMARY, color: PAPER, borderRadius: '3px' }}
       >
         {submitting ? 'Submitting…' : 'Submit Review'}
       </button>
@@ -194,7 +197,7 @@ export default function OrdersPage() {
 
   return (
     <div className="max-w-xl mx-auto px-5 py-10 sm:py-14 min-h-[60vh]" style={{ background: PAPER }}>
-      <h1 className="text-[24px] sm:text-[28px] mb-1.5" style={{ fontFamily: FONT_SERIF, color: INK }}>
+      <h1 className="text-[24px] sm:text-[28px] mb-1.5" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
         My Orders
       </h1>
       <p className="text-sm mb-7" style={{ color: INK_SOFT }}>
@@ -219,7 +222,7 @@ export default function OrdersPage() {
           type="submit"
           disabled={loading}
           className="text-sm font-medium px-5 py-2.5 shrink-0 transition-opacity active:opacity-80 disabled:opacity-50"
-          style={{ background: SAGE, color: PAPER, borderRadius: '3px' }}
+          style={{ background: PRIMARY, color: PAPER, borderRadius: '3px' }}
         >
           {loading ? 'Searching…' : 'Find Orders'}
         </button>
@@ -229,14 +232,14 @@ export default function OrdersPage() {
 
       {orders !== null && orders.length === 0 && !error && (
         <div className="text-center py-16">
-          <Package size={26} strokeWidth={1.5} className="mx-auto mb-3" style={{ color: PEACH, opacity: 0.6 }} />
+          <Package size={26} strokeWidth={1.5} className="mx-auto mb-3" style={{ color: GOLD, opacity: 0.6 }} />
           <p className="text-sm" style={{ color: INK_SOFT }}>No orders found for this number</p>
         </div>
       )}
 
       <div className="space-y-4 mt-6">
         {orders?.map((o) => {
-          const statusStyle = STATUS_STYLES[o.status] || { color: INK_SOFT, background: '#F1EBDC' };
+          const statusStyle = STATUS_STYLES[o.status] || { color: INK_SOFT, background: NEUTRAL_WASH };
           return (
             <div key={o._id} className="p-4" style={{ border: `1px solid ${LINE}`, borderRadius: '4px' }}>
               <div className="flex items-center justify-between mb-3.5">
@@ -261,7 +264,7 @@ export default function OrdersPage() {
                   return (
                     <div key={i}>
                       <div className="flex items-center gap-2.5">
-                        <div className="w-11 h-11 overflow-hidden shrink-0 relative" style={{ background: PEACH_WASH, borderRadius: '3px' }}>
+                        <div className="w-11 h-11 overflow-hidden shrink-0 relative" style={{ background: BLUSH_WASH, borderRadius: '3px' }}>
                           {it.image && <Image src={it.image} alt={it.name} fill className="object-cover" />}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -272,7 +275,7 @@ export default function OrdersPage() {
                         </div>
                         {canReview && (
                           alreadyReviewed ? (
-                            <span className="flex items-center gap-1 text-[11px] shrink-0" style={{ color: SAGE }}>
+                            <span className="flex items-center gap-1 text-[11px] shrink-0" style={{ color: PRIMARY }}>
                               <CheckCircle2 size={12} strokeWidth={1.5} /> Reviewed
                             </span>
                           ) : (
@@ -280,9 +283,9 @@ export default function OrdersPage() {
                               type="button"
                               onClick={() => setOpenReview(openReview === reviewKey ? null : reviewKey)}
                               className="flex items-center gap-1 text-[11px] font-medium shrink-0"
-                              style={{ color: SAGE }}
+                              style={{ color: PRIMARY }}
                             >
-                              <Star size={12} strokeWidth={1.5} style={{ color: PEACH }} /> Rate
+                              <Star size={12} strokeWidth={1.5} style={{ color: GOLD }} /> Rate
                             </button>
                           )
                         )}
@@ -304,12 +307,12 @@ export default function OrdersPage() {
                 <span style={{ color: INK_SOFT }}>
                   {o.items.length} item{o.items.length > 1 ? 's' : ''}
                 </span>
-                <span className="font-semibold" style={{ color: SAGE }}>{formatINR(o.total)}</span>
+                <span className="font-semibold" style={{ color: PRIMARY }}>{formatINR(o.total)}</span>
               </div>
 
               {o.courier?.trackingId && (
                 <div className="flex items-center gap-1.5 text-[11px] mt-2" style={{ color: INK_SOFT }}>
-                  <Truck size={11} strokeWidth={1.5} style={{ color: PEACH }} />
+                  <Truck size={11} strokeWidth={1.5} style={{ color: GOLD }} />
                   {o.courier.partner} · {o.courier.trackingId}
                 </div>
               )}

@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Tag, Truck } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
 // Keep these tokens in sync with Navbar if you tweak the palette.
-const BG = '#064E4A';                       // deep teal bar
-const TEXT = '#FFFDF5';                     // cream text
-const TEXT_FAINT = 'rgba(255, 253, 245, 0.65)';
-const ACCENT = '#C49A45';                   // gold icons / coupon code underline
+const BG = '#6B0D3B';                       // deep burgundy bar
+const TEXT = '#FFF9F4';                     // cream text
+const TEXT_FAINT = 'rgba(255, 249, 244, 0.65)';
+const ACCENT = '#D4AF37';                   // gold icons / coupon code underline
 
 // A quiet serif, matched to the wordmark used elsewhere on the site,
 // so the marquee reads as part of the same brand rather than generic UI text.

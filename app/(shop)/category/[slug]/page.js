@@ -20,12 +20,22 @@ const SORT_MAP = {
   rating: { rating: -1 },
 };
 
-// ASSUMPTION: adjust these field names to match your /api/products route
 const FLAG_QUERY = {
   bestseller: { isBestSeller: true },
   topseller: { isTopSeller: true },
   newarrival: { isActiveSeller: true },
 };
+
+// Display order for sizes that are derived from products (not set on the category)
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', '5XL', 'FREE', 'FREE SIZE'];
+const sizeRank = (s) => {
+  const i = SIZE_ORDER.indexOf(String(s).toUpperCase());
+  return i === -1 ? 1000 : i;
+};
+const sortSizes = (list) =>
+  [...list].sort(
+    (a, b) => sizeRank(a) - sizeRank(b) || String(a).localeCompare(String(b), undefined, { numeric: true })
+  );
 
 function flagToSortValue(flag) {
   if (flag === 'bestseller') return 'bestselling';
@@ -39,11 +49,37 @@ function sortToApiSort(sort) {
   return SORT_MAP[sort] ? sort : 'newest';
 }
 
+// Size options for the filter. Uses the category's own `sizes` list (set in
+// admin). If that is empty, falls back to the sizes found on its products
+// (including subcategories). Cached separately so the size from the URL can be
+// validated against it before it becomes part of a cache key.
+const getCategorySizes = unstable_cache(
+  async (slug) => {
+    await dbConnect();
+
+    const category = await Category.findOne({ slug, isActive: true }).select('sizes').lean();
+    if (!category) return [];
+
+    const own = (category.sizes || []).map((s) => String(s).trim()).filter(Boolean);
+    if (own.length) return own;
+
+    const subs = await Category.find({ parent: category._id, isActive: true }).select('_id').lean();
+    const ids = [category._id, ...subs.map((s) => s._id)];
+    const found = await Product.distinct('variants.sizes.size', {
+      isActive: true,
+      category: { $in: ids },
+    });
+    return sortSizes(found.filter(Boolean));
+  },
+  ['category-sizes'],
+  { revalidate: 600, tags: ['products', 'categories'] }
+);
+
 // One cached read replaces the two browser -> API calls the old page made.
 // The arguments are part of the cache key. Cached for 10 minutes; call
 // revalidateTag('products') / revalidateTag('categories') after admin edits.
 const getCategoryPageData = unstable_cache(
-  async (slug, apiSort, flag, page) => {
+  async (slug, apiSort, flag, page, size) => {
     await dbConnect();
 
     const category = await Category.findOne({ slug, isActive: true })
@@ -61,6 +97,10 @@ const getCategoryPageData = unstable_cache(
       isActive: true,
       category: { $in: categoryIds },
       ...(FLAG_QUERY[flag] || {}),
+      // Size filter: only products that have this size IN STOCK in some colour
+      ...(size
+        ? { variants: { $elemMatch: { sizes: { $elemMatch: { size, stock: { $gt: 0 } } } } } }
+        : {}),
     };
 
     const [products, total] = await Promise.all([
@@ -102,6 +142,15 @@ function parseParams(sp) {
   return { flag, sortValue, apiSort: sortToApiSort(sortValue), page };
 }
 
+// parseParams + the size filter. The size from the URL is only accepted if it
+// is one of this category's real sizes, so bots can't create endless cache entries.
+async function resolveParams(slug, sp) {
+  const base = parseParams(sp);
+  const sizes = await getCategorySizes(slug);
+  const size = typeof sp?.size === 'string' && sizes.includes(sp.size) ? sp.size : '';
+  return { ...base, sizes, size };
+}
+
 function buildHeading(flag, name) {
   const suffix = name ? ` in ${name}` : '';
   if (flag === 'bestseller') return `Best Sellers${suffix}`;
@@ -110,37 +159,45 @@ function buildHeading(flag, name) {
   return name || 'Products';
 }
 
+// Builds a category URL, keeping the flag / sort / size that are active
+function buildHref(slug, { flag, sort, size, page }) {
+  const qs = new URLSearchParams();
+  if (flag) qs.set('flag', flag);
+  if (sort && SORT_MAP[sort] && sort !== 'newest') qs.set('sort', sort);
+  if (size) qs.set('size', size);
+  if (page && page > 1) qs.set('page', String(page));
+  const s = qs.toString();
+  return `/category/${slug}${s ? `?${s}` : ''}`;
+}
+
 export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params; // on Next 14 use: const { slug } = params;
   const sp = await searchParams;
-  const { flag, apiSort, page } = parseParams(sp);
-  const data = await getCategoryPageData(slug, apiSort, flag, page); // cache hit, no extra query
+  const { flag, apiSort, page, size } = await resolveParams(slug, sp);
+  const data = await getCategoryPageData(slug, apiSort, flag, page, size); // cache hit, no extra query
   if (!data) return {};
   return {
     title: buildHeading(flag, data.category.name),
     description: data.category.description || undefined,
+    // Size-filtered views are duplicates of the main listing: keep them out of search results
+    ...(size ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
 export default async function CategoryPage({ params, searchParams }) {
   const { slug } = await params; // on Next 14 use: const { slug } = params;
   const sp = await searchParams;
-  const { flag, sortValue, apiSort, page } = parseParams(sp);
+  const { flag, sortValue, apiSort, page, sizes, size } = await resolveParams(slug, sp);
 
-  const data = await getCategoryPageData(slug, apiSort, flag, page);
+  const data = await getCategoryPageData(slug, apiSort, flag, page, size);
   if (!data) notFound();
 
   const { category, subcategories, cards, total } = data;
   const heading = buildHeading(flag, category.name);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  function pageHref(n) {
-    const qs = new URLSearchParams();
-    if (flag) qs.set('flag', flag);
-    if (SORT_MAP[sp?.sort] && sp.sort !== 'newest') qs.set('sort', sp.sort);
-    qs.set('page', String(n));
-    return `/category/${slug}?${qs.toString()}`;
-  }
+  const pageHref = (n) => buildHref(slug, { flag, sort: sp?.sort, size, page: n });
+  const sizeHref = (s) => buildHref(slug, { flag, sort: sp?.sort, size: s }); // resets to page 1
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
@@ -149,19 +206,19 @@ export default async function CategoryPage({ params, searchParams }) {
       {category.parent && (
         <Link
           href={`/category/${category.parent.slug}`}
-          className="text-sm text-neutral-500 hover:text-neutral-800 inline-flex items-center gap-1 mb-3"
+          className="text-sm text-brand-muted hover:text-brand-primary inline-flex items-center gap-1 mb-3"
         >
           ← {category.parent.name}
         </Link>
       )}
 
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-primary">
           {heading}
         </h1>
 
         {category.description && (
-          <p className="text-sm mt-1.5 text-neutral-500">{category.description}</p>
+          <p className="text-sm mt-1.5 text-brand-muted">{category.description}</p>
         )}
       </div>
 
@@ -175,7 +232,7 @@ export default async function CategoryPage({ params, searchParams }) {
               prefetch={false}
               className="flex-shrink-0 w-28 flex flex-col items-center gap-2 group"
             >
-              <div className="w-24 h-24 rounded-full overflow-hidden bg-pink-50 border border-neutral-100">
+              <div className="w-24 h-24 rounded-full overflow-hidden bg-brand-blush border border-[#F6CFDD]">
                 {sub.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -187,11 +244,42 @@ export default async function CategoryPage({ params, searchParams }) {
                   />
                 )}
               </div>
-              <span className="text-xs font-medium text-neutral-700 text-center leading-tight">
+              <span className="text-xs font-medium text-brand-ink group-hover:text-brand-primary text-center leading-tight transition-colors">
                 {sub.name}
               </span>
             </Link>
           ))}
+        </div>
+      )}
+
+      {/* Size filter: "All" + one pill per size. Plain links, so it works without JS.
+          Picking a size keeps the flag / sort and goes back to page 1. */}
+      {sizes.length > 0 && (
+        <div className="flex items-center gap-3 mb-4">
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[1.5px] text-brand-muted">
+            Size
+          </span>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            {['', ...sizes].map((s) => {
+              const active = s === size;
+              return (
+                <Link
+                  key={s || 'all'}
+                  href={sizeHref(s)}
+                  prefetch={false}
+                  rel="nofollow"
+                  aria-current={active ? 'true' : undefined}
+                  className={`shrink-0 min-w-[40px] h-9 px-3.5 inline-flex items-center justify-center rounded-full border text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[#6B0D3B] border-[#6B0D3B] text-[#FFF9F4]'
+                      : 'border-[#F6CFDD] text-[#2E1A27] hover:bg-[#FDE7EF]'
+                  }`}
+                >
+                  {s || 'All'}
+                </Link>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -200,8 +288,25 @@ export default async function CategoryPage({ params, searchParams }) {
       {cards.length === 0 ? (
         <div className="text-center py-20">
           <span className="text-4xl">🛍️</span>
-          <p className="mt-3 text-base font-medium text-neutral-900">No products found in this category yet.</p>
-          <p className="text-sm mt-1 text-neutral-400">Check back soon — new arrivals every week!</p>
+          {size ? (
+            <>
+              <p className="mt-3 text-base font-medium text-brand-ink">
+                No products available in size {size}.
+              </p>
+              <Link
+                href={sizeHref('')}
+                prefetch={false}
+                className="inline-block mt-2 text-sm text-brand-primary hover:underline"
+              >
+                Clear size filter
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-base font-medium text-brand-ink">No products found in this category yet.</p>
+              <p className="text-sm mt-1 text-brand-muted">Check back soon — new arrivals every week!</p>
+            </>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
@@ -215,21 +320,21 @@ export default async function CategoryPage({ params, searchParams }) {
       {totalPages > 1 && (
         <nav className="mt-12 flex items-center justify-center gap-6 text-sm" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} prefetch={false} className="text-neutral-900 hover:underline">
+            <Link href={pageHref(page - 1)} prefetch={false} className="text-brand-primary hover:underline">
               ← Previous
             </Link>
           ) : (
-            <span className="text-neutral-300">← Previous</span>
+            <span className="text-brand-muted/40">← Previous</span>
           )}
-          <span className="text-neutral-400 text-xs tracking-wide">
+          <span className="text-brand-muted text-xs tracking-wide">
             Page {page} of {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(page + 1)} prefetch={false} className="text-neutral-900 hover:underline">
+            <Link href={pageHref(page + 1)} prefetch={false} className="text-brand-primary hover:underline">
               Next →
             </Link>
           ) : (
-            <span className="text-neutral-300">Next →</span>
+            <span className="text-brand-muted/40">Next →</span>
           )}
         </nav>
       )}

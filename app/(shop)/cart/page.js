@@ -7,13 +7,13 @@ import { useCartQuote } from '@/lib/useCartQuote';
 import { formatINR } from '@/lib/utils';
 import { Trash2, ShoppingBag } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';
-const WASH = '#F5EFE0';
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';
+const WASH = '#FDE7EF';
+const LINE = '#F6CFDD'; // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 export default function CartPage() {
@@ -24,12 +24,12 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="max-w-md mx-auto px-5 py-24 text-center" style={{ background: PAPER }}>
-        <ShoppingBag size={28} strokeWidth={1.5} className="mx-auto mb-4" style={{ color: TEAL, opacity: 0.5 }} />
+        <ShoppingBag size={28} strokeWidth={1.5} className="mx-auto mb-4" style={{ color: PRIMARY, opacity: 0.5 }} />
         <p className="text-[15px] mb-1" style={{ color: INK, fontFamily: FONT_SERIF }}>Your cart is empty</p>
         <p className="text-sm mb-7" style={{ color: INK_SOFT }}>Add something beautiful from our collection.</p>
         <Link
           href="/"
-          className="inline-block px-6 py-3 text-sm font-medium transition-colors bg-[#064E4A] hover:bg-[#043B38]"
+          className="inline-block px-6 py-3 text-sm font-medium transition-colors bg-[#6B0D3B] hover:bg-[#4F0A2C]"
           style={{ color: PAPER, borderRadius: '4px' }}
         >
           Continue Shopping
@@ -40,7 +40,7 @@ export default function CartPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-14" style={{ background: PAPER }}>
-      <h1 className="text-[24px] sm:text-[28px] mb-8" style={{ fontFamily: FONT_SERIF, color: TEAL }}>
+      <h1 className="text-[24px] sm:text-[28px] mb-8" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
         Your Cart
       </h1>
 
@@ -78,7 +78,7 @@ export default function CartPage() {
                     {item.pieces} pieces{item.qty > 1 ? ` each · ${item.qty * item.pieces} total` : ''}
                   </p>
                 )}
-                <p className="text-sm mt-1.5" style={{ color: TEAL }}>{formatINR(item.price)}</p>
+                <p className="text-sm mt-1.5" style={{ color: PRIMARY }}>{formatINR(item.price)}</p>
 
                 {/* Qty controls + remove */}
                 <div className="flex items-center gap-4 mt-3">
@@ -129,13 +129,13 @@ export default function CartPage() {
         <span className="text-sm" style={{ color: INK_SOFT }}>
           Subtotal{syncing ? ' · checking prices…' : ''}
         </span>
-        <span className="text-lg" style={{ color: TEAL, fontFamily: FONT_SERIF }}>{formatINR(subtotal)}</span>
+        <span className="text-lg" style={{ color: PRIMARY, fontFamily: FONT_SERIF }}>{formatINR(subtotal)}</span>
       </div>
 
       {/* Checkout CTA */}
       <Link
         href="/checkout"
-        className="block w-full text-center mt-6 py-3.5 text-sm font-medium transition-colors bg-[#064E4A] hover:bg-[#043B38]"
+        className="block w-full text-center mt-6 py-3.5 text-sm font-medium transition-colors bg-[#6B0D3B] hover:bg-[#4F0A2C]"
         style={{ color: PAPER, borderRadius: '4px' }}
       >
         Proceed to Checkout

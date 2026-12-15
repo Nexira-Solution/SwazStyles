@@ -19,17 +19,18 @@ import toast from 'react-hot-toast';
 const SizeChartModal = dynamic(() => import('@/components/SizeChartModal'), { ssr: false });
 const Lightbox = dynamic(() => import('@/components/Lightbox'), { ssr: false });
 
-// Design tokens: teal / gold / cream system.
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';          // primary text
-const INK_SOFT = '#6B7F7C';     // muted text (derived teal-gray)
-const PEACH = '#C49A45';        // accent (gold) - stars, dots, rings, icons
-const PEACH_WASH = '#F4ECD8';   // light sand tint (image placeholder, badges)
-const LINE = '#E7DCC5';         // borders (sand)
-const PAPER = '#FFFDF5';        // page background (cream)
-const NEUTRAL = '#A8A28E';      // strike-through prices, quiet text
-const SAGE = '#064E4A';         // deep teal (buttons, labels, discount)
-const GOLD_DARK = '#8A6A22';    // darker gold for readable warning text
+// Design tokens: plum / pink / gold system.
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';          // primary text
+const INK_SOFT = '#6C6C6C';     // muted text
+const GOLD = '#D4AF37';         // accent - stars, dots, rings, icons
+const BLUSH = '#FDE7EF';        // light pink (image placeholder, badges)
+const LINE = '#F6CFDD';         // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';        // page background
+const NEUTRAL = '#9A8F96';      // strike-through prices, quiet text (derived)
+const PRIMARY = '#6B0D3B';      // headings, buttons, labels, discount
+const GOLD_DARK = '#8A6D12';    // darker gold for readable warning text (derived)
 
 // Gallery auto-advance. Off by default: with autoplay every visitor downloads
 // every product image one after another (more data, more image transformations)
@@ -240,7 +241,7 @@ export default function ProductClient({ data }) {
                 too far down. Desktop: same 4:5 box with rounded corners. */}
             <div
               className="relative -mx-5 sm:mx-0 w-auto sm:w-full aspect-[4/5] max-h-[65vh] sm:max-h-none overflow-hidden sm:rounded-[4px] touch-pan-y"
-              style={{ background: PEACH_WASH }}
+              style={{ background: BLUSH }}
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
               onMouseEnter={() => setPaused(true)}
@@ -266,15 +267,15 @@ export default function ProductClient({ data }) {
                   aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
                   aria-pressed={wished}
                   className="w-9 h-9 flex items-center justify-center rounded-full active:scale-90 transition-transform"
-                  style={{ background: 'rgba(255,253,245,0.92)' }}
+                  style={{ background: 'rgba(255,249,244,0.92)' }}
                 >
-                  <Heart size={17} strokeWidth={1.6} style={{ color: wished ? PEACH : INK }} fill={wished ? PEACH : 'none'} />
+                  <Heart size={17} strokeWidth={1.6} style={{ color: wished ? GOLD : INK }} fill={wished ? GOLD : 'none'} />
                 </button>
                 <button
                   onClick={handleShare}
                   aria-label="Share"
                   className="w-9 h-9 flex items-center justify-center rounded-full active:scale-90 transition-transform"
-                  style={{ background: 'rgba(255,253,245,0.92)' }}
+                  style={{ background: 'rgba(255,249,244,0.92)' }}
                 >
                   <Share2 size={16} strokeWidth={1.6} style={{ color: INK }} />
                 </button>
@@ -286,23 +287,23 @@ export default function ProductClient({ data }) {
                   <button
                     onClick={prevImage}
                     className="group absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full shadow-md transition active:scale-90 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style={{ background: 'rgba(255,253,245,0.95)', outlineColor: PEACH }}
+                    style={{ background: 'rgba(255,249,244,0.95)', outlineColor: GOLD }}
                     aria-label="Previous image"
                   >
-                    <ChevronLeft size={20} strokeWidth={2} className="transition-colors group-hover:text-[#C49A45] group-active:text-[#C49A45]" style={{ color: INK }} />
+                    <ChevronLeft size={20} strokeWidth={2} className="transition-colors group-hover:text-[#D4AF37] group-active:text-[#D4AF37]" style={{ color: INK }} />
                   </button>
                   <button
                     onClick={nextImage}
                     className="group absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full shadow-md transition active:scale-90 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style={{ background: 'rgba(255,253,245,0.95)', outlineColor: PEACH }}
+                    style={{ background: 'rgba(255,249,244,0.95)', outlineColor: GOLD }}
                     aria-label="Next image"
                   >
-                    <ChevronRight size={20} strokeWidth={2} className="transition-colors group-hover:text-[#C49A45] group-active:text-[#C49A45]" style={{ color: INK }} />
+                    <ChevronRight size={20} strokeWidth={2} className="transition-colors group-hover:text-[#D4AF37] group-active:text-[#D4AF37]" style={{ color: INK }} />
                   </button>
 
                   <div
                     className="hidden sm:block absolute bottom-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-medium tracking-wide"
-                    style={{ color: INK, background: 'rgba(255,253,245,0.85)' }}
+                    style={{ color: INK, background: 'rgba(255,249,244,0.85)' }}
                   >
                     {String(activeImage + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
                   </div>
@@ -322,8 +323,8 @@ export default function ProductClient({ data }) {
                           style={{
                             width: i === activeImage ? 20 : 7,
                             height: 7,
-                            background: i === activeImage ? PEACH : 'rgba(255,253,245,0.85)',
-                            boxShadow: '0 0 0 1px rgba(23,42,41,0.15)',
+                            background: i === activeImage ? GOLD : 'rgba(255,249,244,0.85)',
+                            boxShadow: '0 0 0 1px rgba(46,26,39,0.15)',
                             transition: 'width .25s, background .25s',
                           }}
                         />
@@ -346,7 +347,7 @@ export default function ProductClient({ data }) {
                     style={{
                       opacity: i === activeImage ? 1 : 0.5,
                       borderRadius: '3px',
-                      boxShadow: i === activeImage ? `0 0 0 2px ${PEACH}` : 'none',
+                      boxShadow: i === activeImage ? `0 0 0 2px ${GOLD}` : 'none',
                     }}
                   >
                     <Image src={img} alt="" fill sizes="48px" quality={50} className="object-cover" />
@@ -360,14 +361,14 @@ export default function ProductClient({ data }) {
           {/* ── Details ── */}
           <div className="flex flex-col">
             {product.category?.name && (
-              <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-1.5 sm:mb-2" style={{ color: SAGE }}>
+              <p className="text-[11px] font-medium uppercase tracking-[0.18em] mb-1.5 sm:mb-2" style={{ color: PRIMARY }}>
                 {product.category.name}
               </p>
             )}
 
             <h1
               className={`${display.className} text-[20px] sm:text-[32px] leading-[1.15]`}
-              style={{ color: INK, fontWeight: 400, letterSpacing: '-0.01em' }}
+              style={{ color: PRIMARY, fontWeight: 400, letterSpacing: '-0.01em' }}
             >
               {product.name}
             </h1>
@@ -375,20 +376,20 @@ export default function ProductClient({ data }) {
             {product.isReadyToShip && (
               <span
                 className="inline-block mt-2 sm:mt-2.5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide w-fit"
-                style={{ background: PEACH_WASH, color: SAGE, borderRadius: '4px' }}
+                style={{ background: BLUSH, color: PRIMARY, borderRadius: '4px' }}
               >
                 Ready to Ship
               </span>
             )}
 
             <div className="flex items-center gap-1.5 mt-1.5 sm:mt-2.5 text-sm" style={{ color: INK_SOFT }}>
-              <Star size={13} strokeWidth={1.5} style={{ fill: PEACH, color: PEACH }} />
+              <Star size={13} strokeWidth={1.5} style={{ fill: GOLD, color: GOLD }} />
               <span style={{ color: INK }}>{product.rating?.toFixed?.(1) ?? product.rating}</span>
               <span>· {product.reviewCount} reviews</span>
             </div>
 
             <div className="flex items-baseline gap-3 mt-3 sm:mt-6">
-              <span className={`${display.className} text-[22px] sm:text-[26px]`} style={{ color: INK, fontWeight: 500 }}>
+              <span className={`${display.className} text-[22px] sm:text-[26px]`} style={{ color: PRIMARY, fontWeight: 500 }}>
                 {showFrom && <span className="text-xs font-normal mr-1.5" style={{ color: INK_SOFT }}>From</span>}
                 {formatINR(unitPrice)}
               </span>
@@ -398,7 +399,7 @@ export default function ProductClient({ data }) {
                 </span>
               )}
               {discount > 0 && (
-                <span className="text-xs font-medium" style={{ color: SAGE }}>
+                <span className="text-xs font-medium" style={{ color: PRIMARY }}>
                   {discount}% off
                 </span>
               )}
@@ -472,7 +473,7 @@ export default function ProductClient({ data }) {
                 onClick={handleBuyNow}
                 disabled={sizeOutOfStock}
                 className="w-full flex items-center justify-center gap-2 font-medium py-3.5 transition-opacity active:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: SAGE, color: PAPER, borderRadius: '4px' }}
+                style={{ background: PRIMARY, color: PAPER, borderRadius: '4px' }}
               >
                 <Zap size={16} fill={PAPER} /> {sizeOutOfStock ? 'Out of Stock' : 'Buy Now'}
               </button>
@@ -480,7 +481,7 @@ export default function ProductClient({ data }) {
                 onClick={handleAddToCart}
                 disabled={sizeOutOfStock}
                 className="w-full flex items-center justify-center gap-2 font-medium py-3.5 transition-opacity active:opacity-70 disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ border: `1px solid ${INK}`, color: INK, background: PAPER, borderRadius: '4px' }}
+                style={{ border: `1px solid ${PRIMARY}`, color: PRIMARY, background: PAPER, borderRadius: '4px' }}
               >
                 <ShoppingBag size={15} /> {sizeOutOfStock ? 'Out of Stock' : 'Add to Cart'}
               </button>
@@ -509,7 +510,7 @@ export default function ProductClient({ data }) {
               {reviews.map((r) => (
                 <div key={r._id} className="pt-5" style={{ borderTop: `1px solid ${LINE}` }}>
                   <div className="flex items-center gap-1 mb-2 text-xs" style={{ color: INK_SOFT }}>
-                    <Star size={12} strokeWidth={1.5} style={{ fill: PEACH, color: PEACH }} />
+                    <Star size={12} strokeWidth={1.5} style={{ fill: GOLD, color: GOLD }} />
                     <span style={{ color: INK }}>{r.rating}</span>
                     {r.isVerifiedPurchase && (
                       <span className="ml-1" style={{ color: NEUTRAL }}>· Verified purchase</span>
@@ -527,7 +528,7 @@ export default function ProductClient({ data }) {
                           key={i}
                           onClick={() => setLightboxImg(img)}
                           className="relative w-14 h-14 overflow-hidden shrink-0"
-                          style={{ borderRadius: '3px', background: PEACH_WASH }}
+                          style={{ borderRadius: '3px', background: BLUSH }}
                         >
                           <Image src={img} alt="" fill className="object-cover" sizes="56px" quality={50} />
                         </button>
@@ -562,7 +563,7 @@ export default function ProductClient({ data }) {
           style={{ background: PAPER, borderTop: `1px solid ${LINE}`, zIndex: 9999 }}
         >
           <div className="shrink-0">
-            <p className="text-base font-medium leading-none" style={{ color: INK }}>
+            <p className="text-base font-medium leading-none" style={{ color: PRIMARY }}>
               {showFrom && <span className="text-[11px] font-normal mr-1" style={{ color: INK_SOFT }}>From</span>}
               {formatINR(unitPrice)}
             </p>
@@ -576,7 +577,7 @@ export default function ProductClient({ data }) {
             onClick={handleAddToCart}
             disabled={sizeOutOfStock}
             className="flex-1 flex items-center justify-center gap-1.5 font-medium py-2.5 text-sm disabled:opacity-40"
-            style={{ border: `1px solid ${INK}`, color: INK, background: PAPER, borderRadius: '4px' }}
+            style={{ border: `1px solid ${PRIMARY}`, color: PRIMARY, background: PAPER, borderRadius: '4px' }}
           >
             <ShoppingBag size={15} /> Cart
           </button>
@@ -584,7 +585,7 @@ export default function ProductClient({ data }) {
             onClick={handleBuyNow}
             disabled={sizeOutOfStock}
             className="flex-1 flex items-center justify-center gap-1.5 font-medium py-2.5 text-sm disabled:opacity-40"
-            style={{ background: SAGE, color: PAPER, borderRadius: '4px' }}
+            style={{ background: PRIMARY, color: PAPER, borderRadius: '4px' }}
           >
             <Zap size={15} fill={PAPER} /> {sizeOutOfStock ? 'Sold out' : 'Buy now'}
           </button>

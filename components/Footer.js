@@ -8,17 +8,16 @@ const display = Fraunces({ subsets: ['latin'], weight: ['400'], variable: '--fon
 const body = Inter({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-body' });
 
 // Business details
-const STORE_NAME = 'Shea Fashions';
-const BRAND_NAME = 'Aari by SHEA';
-const PHONES = ['9092955054', '9500578743'];
+const STORE_NAME = 'Swaz Styles';
+const PHONES = ['7200600966'];
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-// Deep teal footer with cream text and gold accents. Keep in sync with FooterLinks.
-const BG = '#064E4A';
-const ACCENT = '#C49A45';
-const TEXT = '#FFFDF5';
-const TEXT_SOFT = 'rgba(255,253,245,0.72)';
-const LINE = 'rgba(255,253,245,0.18)';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+// Deep burgundy footer with cream text and gold accents. Keep in sync with FooterLinks.
+const BG = '#6B0D3B';
+const ACCENT = '#D4AF37';
+const TEXT = '#FFF9F4';
+const TEXT_SOFT = 'rgba(255,249,244,0.72)';
+const LINE = 'rgba(255,249,244,0.18)';
 
 async function getCategories() {
   await dbConnect();
@@ -27,10 +26,10 @@ async function getCategories() {
 }
 
 export default async function Footer() {
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP || '919092955054';
-  // Leave NEXT_PUBLIC_INSTAGRAM and NEXT_PUBLIC_EMAIL unset to hide them in the footer.
+  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP || '917200600966';
+  // Leave NEXT_PUBLIC_INSTAGRAM unset to hide it in the footer.
   const instagram = process.env.NEXT_PUBLIC_INSTAGRAM || '';
-  const email = process.env.NEXT_PUBLIC_EMAIL || '';
+  const email = process.env.NEXT_PUBLIC_EMAIL || 'swathivasu1505@gmail.com';
   const categories = await getCategories();
 
   const quickLinks = [
@@ -50,15 +49,15 @@ export default async function Footer() {
             {STORE_NAME}
           </h3>
           <p className="text-[11px] font-normal tracking-wide mb-4" style={{ color: ACCENT }}>
-            {BRAND_NAME} &middot; Wholesale &amp; Retail
+            Wholesale &amp; Retail
           </p>
 
           <p className="flex items-start gap-1.5 text-xs leading-relaxed" style={{ color: TEXT_SOFT }}>
             <MapPin size={13} className="shrink-0 mt-0.5" style={{ color: ACCENT }} />
             <span>
-              7/7, Opp. Mariyamman Kovil Gate,<br />
-              Samundipuram Bus Stop, Gandhi Nagar PO,<br />
-              Tirupur - 641603
+              44E, Renganathan Kovil Street,<br />
+              Chettiyarpatti,<br />
+              Dhalavaipuram - 626122
             </span>
           </p>
 

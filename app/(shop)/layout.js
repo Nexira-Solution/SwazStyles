@@ -12,7 +12,7 @@ export default async function ShopLayout({ children }) {
       <Navbar categories={categories} />
       <main className="min-h-screen">{children}</main>
       <Footer />
-      <WhatsAppButton phone="919092955054" />
+      <WhatsAppButton phone="917200600966" />
     </>
   );
 }

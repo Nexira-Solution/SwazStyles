@@ -8,13 +8,14 @@ import { formatINR } from '@/lib/utils';
 import { getVariantTotalStock } from '@/lib/stock';
 import { useWishlist } from '@/components/WhishlistContext'; // adjust path as needed
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const GOLD = '#C49A45';
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const WASH = '#F5EFE0';   // image placeholder (light tint of sand)
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const SECONDARY = '#E60062';   // wishlisted heart
+const GOLD = '#D4AF37';
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const WASH = '#FDE7EF';        // image placeholder (light pink)
+const BACKGROUND = '#FFF9F4';
 const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 const pillBase = { padding: '6px 14px', borderRadius: '999px' };
@@ -45,7 +46,7 @@ function ProductCard({ product, priority = false }) {
   );
 
   return (
-    <div className="relative" style={{ background: PAPER, fontFamily: FONT_SANS }}>
+    <div className="relative" style={{ background: BACKGROUND, fontFamily: FONT_SANS }}>
       {/* Wishlist button sits outside the Link (valid HTML, better accessibility).
           No backdrop-filter: expensive to paint across a grid on cheap phones */}
       <button
@@ -54,13 +55,13 @@ function ProductCard({ product, priority = false }) {
         aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
         aria-pressed={wishlisted}
         className="absolute top-4 right-4 z-10 flex items-center justify-center w-8 h-8 rounded-full transition-transform active:scale-90"
-        style={{ background: 'rgba(255,253,245,0.92)' }}
+        style={{ background: 'rgba(255,249,244,0.92)' }}
       >
         <Heart
           className="w-4 h-4"
           strokeWidth={2}
-          style={{ color: wishlisted ? GOLD : INK }}
-          fill={wishlisted ? GOLD : 'none'}
+          style={{ color: wishlisted ? SECONDARY : INK }}
+          fill={wishlisted ? SECONDARY : 'none'}
         />
       </button>
 
@@ -78,11 +79,11 @@ function ProductCard({ product, priority = false }) {
 
           <div className="absolute top-4 left-4">
             {outOfStock ? (
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ ...pillBase, color: PAPER, background: INK_FAINT }}>
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ ...pillBase, color: BACKGROUND, background: INK_FAINT }}>
                 Out of stock
               </span>
             ) : lowStock ? (
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ ...pillBase, color: PAPER, background: TEAL }}>
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ ...pillBase, color: BACKGROUND, background: PRIMARY }}>
                 {totalStock} left
               </span>
             ) : discountPct > 0 ? (
@@ -92,7 +93,7 @@ function ProductCard({ product, priority = false }) {
             ) : null}
           </div>
 
-          <span className="absolute bottom-3.5 right-3.5 flex items-center justify-center w-8 h-8" style={{ color: PAPER }}>
+          <span className="absolute bottom-3.5 right-3.5 flex items-center justify-center w-8 h-8" style={{ color: BACKGROUND }}>
             <MoreVertical className="w-5 h-5" strokeWidth={2} />
           </span>
         </div>
@@ -108,7 +109,7 @@ function ProductCard({ product, priority = false }) {
 
           {/* Price + offer */}
           <div className="mt-1 flex items-baseline gap-x-3 gap-y-1 flex-wrap">
-            <span className="font-bold text-lg sm:text-xl" style={{ color: TEAL }}>
+            <span className="font-bold text-lg sm:text-xl" style={{ color: PRIMARY }}>
               {formatINR(price)}
             </span>
 

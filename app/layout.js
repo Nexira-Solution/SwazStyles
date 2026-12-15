@@ -22,11 +22,11 @@ const body = Poppins({
   display: 'swap',
 });
 
-const SITE_NAME = 'Shea Fashions';
+const SITE_NAME = 'Swaz Styles';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sheafashions.in';
-const DEFAULT_TITLE = 'Shea Fashions - Women Kurtis, Nighties & Innerwear Online';
+const DEFAULT_TITLE = 'Swaz Styles - Women Kurtis, Nighties & Innerwear Online';
 const DEFAULT_DESCRIPTION =
-  'Shop authentic women kurtis, nighties, innerwear and trending collections online from Shea Fashions. Comfortable fits, quality fabrics and great prices with delivery across India.';
+  'Shop authentic women kurtis, nighties, innerwear and trending collections online from Swaz Styles. Comfortable fits, quality fabrics and great prices with delivery across India.';
 // Place a 1200x630 image at /public/og-image.jpg
 const DEFAULT_OG_IMAGE = '/og-image.jpg';
 
@@ -68,7 +68,7 @@ export async function generateMetadata() {
       'night wear for women',
       'innerwear online',
       'ladies innerwear',
-      'Shea Fashions',
+      'Swaz Styles',
       'women fashion India',
     ],
     authors: [{ name: SITE_NAME, url: SITE_URL }],

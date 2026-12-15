@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const PAPER = '#FFFDF5';
-const HAIRLINE = '#E7DCC5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const BACKGROUND = '#FFF9F4';
+const HAIRLINE = '#F0D3DF';
 
 function getPageNumbers(current, total) {
   const delta = 1;
@@ -42,9 +42,9 @@ export default function Pagination({ currentPage, totalPages, basePath }) {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 9999,
-    color: isActive ? PAPER : INK,
-    background: isActive ? TEAL : 'transparent',
-    border: isActive ? `1px solid ${TEAL}` : `1px solid ${HAIRLINE}`,
+    color: isActive ? BACKGROUND : INK,
+    background: isActive ? PRIMARY : 'transparent',
+    border: isActive ? `1px solid ${PRIMARY}` : `1px solid ${HAIRLINE}`,
   });
 
   return (

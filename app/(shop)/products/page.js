@@ -48,7 +48,7 @@ const getProducts = unstable_cache(
 );
 
 export const metadata = {
-  title: 'All Products | Shea Fashions',
+  title: 'All Products | Swaz Styles',
 };
 
 export default async function ProductsPage({ searchParams }) {
@@ -68,12 +68,12 @@ export default async function ProductsPage({ searchParams }) {
   const pageHref = (n) => `/products?sort=${sort}&page=${n}`;
 
   return (
-    <section className="max-w-6xl mx-auto px-5 py-16 bg-white">
+    <section className="max-w-6xl mx-auto px-5 py-16 bg-brand-cream">
       <div className="mb-10 flex items-baseline justify-between flex-wrap gap-3">
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-brand-primary">
           All Products
         </h1>
-        <span className="text-xs tracking-wide text-neutral-400">
+        <span className="text-xs tracking-wide text-brand-muted">
           {total} {total === 1 ? 'item' : 'items'}
         </span>
       </div>
@@ -81,7 +81,7 @@ export default async function ProductsPage({ searchParams }) {
       <Filters sort={sort} />
 
       {cards.length === 0 ? (
-        <p className="text-neutral-400 text-sm">
+        <p className="text-brand-muted text-sm">
           Nothing here yet — check back soon.
         </p>
       ) : (
@@ -96,21 +96,21 @@ export default async function ProductsPage({ searchParams }) {
       {totalPages > 1 && (
         <nav className="mt-12 flex items-center justify-center gap-6 text-sm" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} prefetch={false} className="text-neutral-900 hover:underline">
+            <Link href={pageHref(page - 1)} prefetch={false} className="text-brand-primary hover:underline">
               ← Previous
             </Link>
           ) : (
-            <span className="text-neutral-300">← Previous</span>
+            <span className="text-brand-muted/40">← Previous</span>
           )}
-          <span className="text-neutral-400 text-xs tracking-wide">
+          <span className="text-brand-muted text-xs tracking-wide">
             Page {page} of {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(page + 1)} prefetch={false} className="text-neutral-900 hover:underline">
+            <Link href={pageHref(page + 1)} prefetch={false} className="text-brand-primary hover:underline">
               Next →
             </Link>
           ) : (
-            <span className="text-neutral-300">Next →</span>
+            <span className="text-brand-muted/40">Next →</span>
           )}
         </nav>
       )}

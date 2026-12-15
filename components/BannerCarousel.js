@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Design tokens: shared with Navbar / CouponMarquee for a consistent system
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const GOLD = '#C49A45';
-const HAIRLINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const GOLD = '#D4AF37';
+const HAIRLINE = '#FDE7EF';
+const BACKGROUND = '#FFF9F4';
 
 export default function BannerCarousel({ banners }) {
   const [index, setIndex] = useState(0);
@@ -38,7 +38,7 @@ export default function BannerCarousel({ banners }) {
   if (!count) return null;
 
   return (
-    <section className="relative w-full overflow-hidden" style={{ background: PAPER }}>
+    <section className="relative w-full overflow-hidden" style={{ background: BACKGROUND }}>
       {/*
         MOBILE: the image is shown at full width with its natural height, so the
         WHOLE image is visible (nothing cropped, no gaps). All slides sit in the
@@ -83,7 +83,7 @@ export default function BannerCarousel({ banners }) {
             <button
               onClick={() => setIndex((i) => (i - 1 + count) % count)}
               className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full transition z-10"
-              style={{ background: PAPER, color: TEAL, border: `1px solid ${HAIRLINE}` }}
+              style={{ background: BACKGROUND, color: PRIMARY, border: `1px solid ${HAIRLINE}` }}
               aria-label="Previous"
             >
               <ChevronLeft size={15} strokeWidth={1.5} />
@@ -91,7 +91,7 @@ export default function BannerCarousel({ banners }) {
             <button
               onClick={() => setIndex((i) => (i + 1) % count)}
               className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full transition z-10"
-              style={{ background: PAPER, color: TEAL, border: `1px solid ${HAIRLINE}` }}
+              style={{ background: BACKGROUND, color: PRIMARY, border: `1px solid ${HAIRLINE}` }}
               aria-label="Next"
             >
               <ChevronRight size={15} strokeWidth={1.5} />
@@ -107,8 +107,8 @@ export default function BannerCarousel({ banners }) {
                   style={{
                     height: '3px',
                     width: i === index ? '22px' : '10px',
-                    background: i === index ? GOLD : 'rgba(255,253,245,0.7)',
-                    boxShadow: i === index ? `0 0 0 1px ${TEAL}40` : '0 0 0 1px rgba(23,42,41,0.15)',
+                    background: i === index ? GOLD : 'rgba(255,249,244,0.7)',
+                    boxShadow: i === index ? `0 0 0 1px ${PRIMARY}40` : '0 0 0 1px rgba(46,26,39,0.15)',
                   }}
                   aria-label={`Go to slide ${i + 1}`}
                 />

@@ -116,7 +116,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* ───────── YouTube live ───────── */}
-        <div className="pt-4 border-t">
+        {/* <div className="pt-4 border-t">
           <h2 className="font-semibold text-sm">YouTube Live</h2>
           <p className="text-xs text-brand-ink/50 mb-3">
             Paste the YouTube live / video link for each day. Leave blank to hide that day on the website.
@@ -145,7 +145,7 @@ export default function AdminSettingsPage() {
               );
             })}
           </div>
-        </div>
+        </div> */}
 
         {/* ───────── Global shipping ───────── */}
         <div className="pt-4 border-t">

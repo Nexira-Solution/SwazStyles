@@ -8,16 +8,16 @@ import { useCart, cartKey } from '@/components/CartContext';
 import { formatINR } from '@/lib/utils';
 import { INDIAN_STATES } from '@/lib/indianStates';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';
-const WASH = '#F5EFE0';
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const RUST = '#B0503A';          // kept as-is: errors need to read as warnings
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';
+const WASH = '#FDE7EF';
+const LINE = '#F6CFDD';             // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
+const RUST = '#B0503A';             // kept as-is: errors need to read as warnings
 const RUST_WASH = '#FBEAE6';
-const TEAL_DISABLED = '#9DB5B2'; // muted teal for the disabled submit button
+const PRIMARY_DISABLED = '#BC92A1'; // muted plum for the disabled submit button (derived)
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 const inputClass =
@@ -362,10 +362,10 @@ export default function CheckoutPage() {
           key: orderData.keyId,
           amount: orderData.order.amount,
           currency: 'INR',
-          name: 'Shea Fashions',
+          name: 'Swaz Styles',
           order_id: orderData.order.id,
           prefill: { name: cleanForm.name, contact: cleanForm.phone, email: cleanForm.email },
-          theme: { color: '#064E4A' },
+          theme: { color: '#6B0D3B' },
           handler: async function (response) {
             // Fast path — if this fails or never runs, the webhook creates
             // the same order server-side. /api/orders is idempotent on
@@ -444,7 +444,7 @@ export default function CheckoutPage() {
     <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-14" style={{ background: PAPER }}>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
 
-      <h1 className="text-[24px] sm:text-[28px] mb-7" style={{ fontFamily: FONT_SERIF, color: TEAL }}>
+      <h1 className="text-[24px] sm:text-[28px] mb-7" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
         Checkout
       </h1>
 
@@ -453,8 +453,8 @@ export default function CheckoutPage() {
           className="text-xs py-2.5 px-4 mb-6"
           style={{ background: WASH, color: INK_SOFT, borderRadius: '3px' }}
         >
-          Add <strong style={{ color: TEAL }}>{formatINR(amountToFreeShipping)}</strong> more to get{' '}
-          <strong style={{ color: TEAL }}>free shipping</strong>
+          Add <strong style={{ color: PRIMARY }}>{formatINR(amountToFreeShipping)}</strong> more to get{' '}
+          <strong style={{ color: PRIMARY }}>free shipping</strong>
         </div>
       )}
 
@@ -470,7 +470,7 @@ export default function CheckoutPage() {
       <div className="flex flex-col gap-8 sm:grid sm:grid-cols-2 sm:gap-12">
 
         <div>
-          <p className={sectionHeadClass} style={{ color: TEAL }}>Shipping Details</p>
+          <p className={sectionHeadClass} style={{ color: PRIMARY }}>Shipping Details</p>
           <div className="space-y-3">
             <SSRKInput
               placeholder="Full Name *"
@@ -569,7 +569,7 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-8">
 
           <div>
-            <p className={sectionHeadClass} style={{ color: TEAL }}>Order Summary</p>
+            <p className={sectionHeadClass} style={{ color: PRIMARY }}>Order Summary</p>
 
             <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
               {items.map((i, idx) => (
@@ -612,8 +612,8 @@ export default function CheckoutPage() {
                     disabled={applyDisabled}
                     className="px-4 text-sm shrink-0 transition-colors disabled:cursor-not-allowed"
                     style={{
-                      border: `1px solid ${applyDisabled ? TEAL_DISABLED : TEAL}`,
-                      color: applyDisabled ? TEAL_DISABLED : TEAL,
+                      border: `1px solid ${applyDisabled ? PRIMARY_DISABLED : PRIMARY}`,
+                      color: applyDisabled ? PRIMARY_DISABLED : PRIMARY,
                       background: PAPER,
                       borderRadius: '3px',
                     }}
@@ -623,7 +623,7 @@ export default function CheckoutPage() {
                 )}
               </div>
               {appliedCoupon && (
-                <p className="text-xs mt-1.5" style={{ color: TEAL }}>
+                <p className="text-xs mt-1.5" style={{ color: PRIMARY }}>
                   {appliedCoupon} applied. You saved {formatINR(discount)}
                 </p>
               )}
@@ -637,7 +637,7 @@ export default function CheckoutPage() {
                 <span>{formatINR(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between" style={{ color: TEAL }}>
+                <div className="flex justify-between" style={{ color: PRIMARY }}>
                   <span>Discount{appliedCoupon ? ` (${appliedCoupon})` : ''}</span>
                   <span>−{formatINR(discount)}</span>
                 </div>
@@ -650,7 +650,7 @@ export default function CheckoutPage() {
                     : shippingLoading
                       ? <span style={{ color: INK_SOFT, opacity: 0.6 }}>Calculating…</span>
                       : shipping === 0
-                        ? <span style={{ color: TEAL }}>Free</span>
+                        ? <span style={{ color: PRIMARY }}>Free</span>
                         : shipping !== null
                           ? formatINR(shipping)
                           : <span style={{ color: INK_SOFT, opacity: 0.6 }}>—</span>
@@ -661,21 +661,21 @@ export default function CheckoutPage() {
 
             <div className="flex justify-between mt-3 pt-3 text-base" style={{ borderTop: `1px solid ${LINE}` }}>
               <span style={{ color: INK }}>Total</span>
-              <span style={{ color: TEAL, fontFamily: FONT_SERIF }}>
+              <span style={{ color: PRIMARY, fontFamily: FONT_SERIF }}>
                 {deliverable && total !== null ? formatINR(total) : '—'}
               </span>
             </div>
           </div>
 
           <div>
-            <p className={sectionHeadClass} style={{ color: TEAL }}>Payment Method</p>
+            <p className={sectionHeadClass} style={{ color: PRIMARY }}>Payment Method</p>
             <label className="flex items-center gap-3 text-sm cursor-pointer" style={{ color: INK }}>
               <input
                 type="radio"
                 checked={paymentMethod === 'razorpay'}
                 onChange={() => setPaymentMethod('razorpay')}
                 className="w-4 h-4"
-                style={{ accentColor: TEAL }}
+                style={{ accentColor: PRIMARY }}
               />
               Pay Online (Cards / UPI / Netbanking)
             </label>
@@ -686,7 +686,7 @@ export default function CheckoutPage() {
             disabled={placeOrderDisabled}
             className="w-full py-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed"
             style={{
-              background: placeOrderDisabled ? TEAL_DISABLED : TEAL,
+              background: placeOrderDisabled ? PRIMARY_DISABLED : PRIMARY,
               color: PAPER,
               borderRadius: '4px',
             }}

@@ -4,12 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import ProductCard from './ProductCard';
 
-// Design tokens — shared teal / gold / cream theme
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const GOLD = '#C49A45';
-const INK_FAINT = '#6B7C7A';
-const HAIRLINE = '#E7DCC5';
+// Design tokens — shared burgundy / gold / cream theme
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const GOLD = '#D4AF37';
+const INK_FAINT = '#6C6C6C';
+const HAIRLINE = '#F0D3DF';
 
 const TABS = [
   { key: 'new',  label: 'New Arrivals' },
@@ -34,7 +34,7 @@ export default function ProductTabs({ activeSellers, bestSellers, topSellers }) 
       <div className="text-center mb-8">
         <h2
           className="text-2xl sm:text-3xl font-semibold tracking-tight mb-6"
-          style={{ color: TEAL, fontFamily: 'Georgia, serif' }}
+          style={{ color: PRIMARY, fontFamily: 'Georgia, serif' }}
         >
           Featured Collection
         </h2>
@@ -47,7 +47,7 @@ export default function ProductTabs({ activeSellers, bestSellers, topSellers }) 
               onClick={() => setActive(t.key)}
               className="shrink-0 pb-3 text-[12px] font-normal tracking-[1.5px] uppercase transition-colors border-b-2 -mb-px"
               style={{
-                color: active === t.key ? TEAL : INK_FAINT,
+                color: active === t.key ? PRIMARY : INK_FAINT,
                 borderColor: active === t.key ? GOLD : 'transparent',
               }}
             >
@@ -67,7 +67,7 @@ export default function ProductTabs({ activeSellers, bestSellers, topSellers }) 
       <div className="mt-12 flex justify-center">
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 text-[12px] font-normal tracking-[2px] uppercase px-8 py-3 rounded-full transition-colors bg-[#064E4A] hover:bg-[#C49A45] text-[#FFFDF5] hover:text-[#172A29]"
+          className="inline-flex items-center gap-2 text-[12px] font-normal tracking-[2px] uppercase px-8 py-3 rounded-full transition-colors bg-[#6B0D3B] hover:bg-[#D4AF37] text-[#FFF9F4] hover:text-[#2E1A27]"
         >
           Shop Now
         </Link>

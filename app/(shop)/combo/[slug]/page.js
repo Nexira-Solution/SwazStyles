@@ -7,14 +7,15 @@ import ColorPackSelector from '@/components/ColorPackSelector';
 import ComboImageGallery from '@/components/ComboImageGallery';
 import { Package, Tag, CheckCircle2, RotateCcw, Shield } from 'lucide-react';
 
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';          // primary text
-const INK_SOFT = '#6B7F7C';     // muted text (derived teal-gray)
-const PEACH = '#C49A45';        // accent (gold) - name kept so other components don't break
-const PEACH_LIGHT = '#E7DCC5';  // accent background (sand)
-const LINE = '#E7DCC5';         // borders (sand)
-const PAPER = '#FFFDF5';        // page background (cream)
-const SAGE = '#064E4A';         // savings / success (deep teal)
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';          // primary text
+const INK_SOFT = '#6C6C6C';     // muted text
+const PRIMARY = '#6B0D3B';      // headings, prices, savings / success
+const GOLD = '#D4AF37';         // accent (icons, dots)
+const BLUSH = '#FDE7EF';        // accent background (light pink)
+const LINE = '#F6CFDD';         // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';        // page background
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 export default async function ComboPage({ params }) {
@@ -47,7 +48,7 @@ export default async function ComboPage({ params }) {
       {savingsPct > 0 && (
         <div
           className="text-center text-xs py-2 mb-5 sm:mb-8"
-          style={{ color: SAGE, background: PEACH_LIGHT, borderRadius: '2px' }}
+          style={{ color: PRIMARY, background: BLUSH, borderRadius: '2px' }}
         >
           Limited combo offer — save {savingsPct}% when you bundle
         </div>
@@ -57,16 +58,17 @@ export default async function ComboPage({ params }) {
         <ColorPackSelector combo={plain} />
       ) : (
         <div className="grid sm:grid-cols-2 gap-6 sm:gap-10">
+          {/* peachLight is the prop name ComboImageGallery expects; the value is now light pink */}
           <ComboImageGallery
             images={plain.images}
             alt={plain.name}
-            peachLight={PEACH_LIGHT}
+            peachLight={BLUSH}
             line={LINE}
             badge={
               savingsPct > 0 && (
                 <div
                   className="absolute top-3 left-3 text-xs px-2.5 py-1"
-                  style={{ background: SAGE, color: PAPER, borderRadius: '2px' }}
+                  style={{ background: PRIMARY, color: PAPER, borderRadius: '2px' }}
                 >
                   {savingsPct}% off
                 </div>
@@ -76,12 +78,12 @@ export default async function ComboPage({ params }) {
 
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: PEACH }} />
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: GOLD }} />
               <span className="text-xs" style={{ color: INK_SOFT }}>Exclusive bundle</span>
             </div>
             <h1
               className="text-[26px] sm:text-[34px] leading-[1.1]"
-              style={{ color: INK, fontFamily: FONT_SERIF }}
+              style={{ color: PRIMARY, fontFamily: FONT_SERIF }}
             >
               {plain.name}
             </h1>
@@ -91,22 +93,22 @@ export default async function ComboPage({ params }) {
 
             <div className="mt-5 sm:mt-6 py-4" style={{ borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
               <div className="flex items-baseline gap-3">
-                <span className="text-[26px] font-semibold" style={{ color: INK }}>{formatINR(plain.comboPrice)}</span>
+                <span className="text-[26px] font-semibold" style={{ color: PRIMARY }}>{formatINR(plain.comboPrice)}</span>
                 {plain.originalPrice > plain.comboPrice && (
                   <span className="line-through text-base" style={{ color: INK_SOFT, opacity: 0.6 }}>{formatINR(plain.originalPrice)}</span>
                 )}
               </div>
               {plain.originalPrice - plain.comboPrice > 0 && (
                 <div className="flex items-center gap-1.5 mt-1.5">
-                  <Tag size={13} style={{ color: SAGE }} strokeWidth={2} />
-                  <p className="text-sm" style={{ color: SAGE }}>You save {formatINR(plain.originalPrice - plain.comboPrice)} with this combo</p>
+                  <Tag size={13} style={{ color: PRIMARY }} strokeWidth={2} />
+                  <p className="text-sm" style={{ color: PRIMARY }}>You save {formatINR(plain.originalPrice - plain.comboPrice)} with this combo</p>
                 </div>
               )}
             </div>
 
             <div className="mt-6">
               <div className="flex items-center gap-2 mb-3">
-                <Package size={15} style={{ color: PEACH }} strokeWidth={1.75} />
+                <Package size={15} style={{ color: GOLD }} strokeWidth={1.75} />
                 <h3 className="text-sm" style={{ color: INK }}>What&rsquo;s included <span style={{ color: INK_SOFT }}>({plain.products?.length})</span></h3>
               </div>
               <div className="space-y-2">
@@ -116,12 +118,12 @@ export default async function ComboPage({ params }) {
                     className="flex items-center gap-2.5 px-3 py-2.5"
                     style={{ border: `1px solid ${LINE}`, borderRadius: '2px' }}
                   >
-                    <CheckCircle2 size={15} style={{ color: SAGE }} className="shrink-0" strokeWidth={1.75} />
+                    <CheckCircle2 size={15} style={{ color: PRIMARY }} className="shrink-0" strokeWidth={1.75} />
                     <span className="text-sm" style={{ color: INK }}>{p.product?.name || 'Product unavailable'}</span>
                     {p.size && (
                       <span
                         className="ml-auto text-xs px-2 py-0.5"
-                        style={{ background: PEACH_LIGHT, color: INK, borderRadius: '2px' }}
+                        style={{ background: BLUSH, color: INK, borderRadius: '2px' }}
                       >
                         Size {p.size}
                       </span>
@@ -144,14 +146,14 @@ export default async function ComboPage({ params }) {
 
       {/* <div className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div className="flex gap-3 items-start py-3" style={{ borderTop: `1px solid ${LINE}` }}>
-          <RotateCcw size={18} style={{ color: PEACH }} className="shrink-0 mt-0.5" strokeWidth={1.5} />
+          <RotateCcw size={18} style={{ color: GOLD }} className="shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
             <p className="text-sm" style={{ color: INK }}>7-day returns</p>
             <p className="text-xs mt-0.5" style={{ color: INK_SOFT }}>Not satisfied? Return within 7 days for a full refund.</p>
           </div>
         </div>
         <div className="flex gap-3 items-start py-3" style={{ borderTop: `1px solid ${LINE}` }}>
-          <Shield size={18} style={{ color: PEACH }} className="shrink-0 mt-0.5" strokeWidth={1.5} />
+          <Shield size={18} style={{ color: GOLD }} className="shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
             <p className="text-sm" style={{ color: INK }}>100% genuine</p>
             <p className="text-xs mt-0.5" style={{ color: INK_SOFT }}>Every piece is quality-checked before dispatch.</p>
@@ -164,7 +166,7 @@ export default async function ComboPage({ params }) {
           <p className="text-sm" style={{ color: INK_SOFT }}>
             Buying individually would cost{' '}
             <span className="line-through">{formatINR(plain.originalPrice)}</span> — get this combo for just{' '}
-            <span className="font-semibold" style={{ color: SAGE }}>{formatINR(plain.comboPrice)}</span>
+            <span className="font-semibold" style={{ color: PRIMARY }}>{formatINR(plain.comboPrice)}</span>
           </p>
         </div>
       )}

@@ -5,14 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Play, Instagram } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const GOLD = '#C49A45';
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const HAIRLINE = '#E7DCC5';
-const WASH = '#F5EFE0';
-const PAPER = '#FFFDF5';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const GOLD = '#D4AF37';
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const HAIRLINE = '#F0D3DF';
+const WASH = '#FDE7EF';
+const BACKGROUND = '#FFF9F4';
 const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
@@ -88,7 +88,7 @@ export default function ReelsSection({ reels }) {
   return (
     <section
       className="py-16 border-t"
-      style={{ background: PAPER, borderColor: HAIRLINE, fontFamily: FONT_SANS }}
+      style={{ background: BACKGROUND, borderColor: HAIRLINE, fontFamily: FONT_SANS }}
     >
       <div className="max-w-6xl mx-auto px-4">
         {/* Heading: quiet eyebrow, serif title, thin divider, text link */}
@@ -101,7 +101,7 @@ export default function ReelsSection({ reels }) {
           </p>
           <h2
             className="mt-3 text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: TEAL, fontFamily: FONT_SERIF }}
+            style={{ color: PRIMARY, fontFamily: FONT_SERIF }}
           >
             Shop by Reels
           </h2>
@@ -151,7 +151,7 @@ export default function ReelsSection({ reels }) {
                     {!hasVideo && (
                       <span
                         className="w-10 h-10 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"
-                        style={{ background: 'rgba(255,253,245,0.92)', color: TEAL }}
+                        style={{ background: 'rgba(255,249,244,0.92)', color: PRIMARY }}
                       >
                         <Play size={14} fill="currentColor" strokeWidth={0} className="ml-0.5" />
                       </span>
@@ -173,7 +173,7 @@ export default function ReelsSection({ reels }) {
                     <Link
                       href={`/product/${reel.product.slug}`}
                       className="inline-block mt-1.5 text-[11px] font-bold tracking-[1.5px] uppercase transition-colors hover:opacity-70"
-                      style={{ color: TEAL, borderBottom: `1px solid ${GOLD}` }}
+                      style={{ color: PRIMARY, borderBottom: `1px solid ${GOLD}` }}
                     >
                       Shop now
                     </Link>

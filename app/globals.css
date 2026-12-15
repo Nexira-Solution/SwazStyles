@@ -5,22 +5,31 @@
 :root {
   /* Fonts (--font-display and --font-body are set by next/font in layout.js) */
 
-  /* Brand palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5 */
-  --brand-teal: #064E4A;          /* primary */
-  --brand-teal-dark: #043B38;     /* primary hover (darker shade of teal) */
-  --brand-gold: #C49A45;          /* accent */
-  --brand-gold-dark: #A67F30;     /* accent hover / text-safe gold (darker shade) */
-  --brand-cream: #FFFDF5;         /* page background */
-  --brand-sand: #E7DCC5;          /* borders, soft fills */
-  --brand-sand-light: #F5EFE0;    /* wash fill (light tint of sand) */
-  --brand-ink: #172A29;           /* text */
+  /* Brand palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C */
+  --brand-primary: #6B0D3B;        /* primary */
+  --brand-primary-dark: #4F0A2C;   /* primary hover (darker shade, derived) */
+  --brand-secondary: #E60062;      /* bright pink, highlights and key actions */
+  --brand-accent: #C9A0DC;         /* soft lavender accent */
+  --brand-blush: #FDE7EF;          /* light pink, soft fills */
+  --brand-gold: #D4AF37;           /* gold accent */
+  --brand-gold-dark: #A8871F;      /* gold hover / text-safe gold (darker shade, derived) */
+  --brand-cream: #FFF9F4;          /* page background */
+  --brand-ink: #2E1A27;            /* text */
+  --brand-muted: #6C6C6C;          /* secondary text */
 
-  --brand-border: var(--brand-sand);
+  --brand-blush-light: #FFF3F7;    /* wash fill (lighter tint of blush, derived) */
+  --brand-border: #F6CFDD;         /* borders (slightly deeper than blush so it shows on cream, derived) */
 
-  /* Legacy aliases: existing var(--brand-peach*) references now resolve to the new accent */
+  /* Legacy aliases: existing var(--brand-teal*) and var(--brand-sand*) references now resolve to the new palette */
+  --brand-teal: var(--brand-primary);
+  --brand-teal-dark: var(--brand-primary-dark);
+  --brand-sand: var(--brand-blush);
+  --brand-sand-light: var(--brand-blush-light);
+
+  /* Legacy aliases: existing var(--brand-peach*) references now resolve to the gold accent */
   --brand-peach: var(--brand-gold);
   --brand-peach-dark: var(--brand-gold-dark);
-  --brand-peach-light: var(--brand-sand-light);
+  --brand-peach-light: var(--brand-blush-light);
 }
 
 html {
@@ -45,7 +54,7 @@ body {
   background: var(--brand-cream);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C49A4599;
+  background: #D4AF3799;
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -55,9 +64,9 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Primary button: solid deep teal, flat minimalist radius */
+/* Primary button: solid deep plum, flat minimalist radius */
 .btn-primary {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--brand-cream);
   font-weight: 500;
   border-radius: 4px;
@@ -68,7 +77,7 @@ body {
   cursor: pointer;
 }
 .btn-primary:hover {
-  background: var(--brand-teal-dark);
+  background: var(--brand-primary-dark);
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -88,14 +97,14 @@ body {
   cursor: pointer;
 }
 .btn-secondary:hover {
-  background: var(--brand-sand-light);
+  background: var(--brand-blush-light);
   border-color: var(--brand-gold);
 }
 
-/* Outline button: teal border, flips to solid teal on hover */
+/* Outline button: primary border, flips to solid primary on hover */
 .btn-outline {
-  border: 1px solid var(--brand-teal);
-  color: var(--brand-teal);
+  border: 1px solid var(--brand-primary);
+  color: var(--brand-primary);
   font-weight: 500;
   border-radius: 4px;
   padding: 0.65rem 1.5rem;
@@ -105,14 +114,14 @@ body {
   cursor: pointer;
 }
 .btn-outline:hover {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--brand-cream);
 }
 
-/* Soft secondary button (sand-wash fill) */
+/* Soft secondary button (blush-wash fill) */
 .btn-gold {
-  background: var(--brand-sand-light);
-  color: var(--brand-teal);
+  background: var(--brand-blush-light);
+  color: var(--brand-primary);
   font-weight: 600;
   border-radius: 4px;
   padding: 0.7rem 1.6rem;
@@ -122,13 +131,13 @@ body {
   cursor: pointer;
 }
 .btn-gold:hover {
-  background: var(--brand-sand);
+  background: var(--brand-blush);
 }
 
 /* Section title */
 .section-title {
   font-family: var(--font-display);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -137,7 +146,7 @@ body {
 .card-soft {
   background: var(--brand-cream);
   border-radius: 6px;
-  border: 1px solid var(--brand-sand-light);
+  border: 1px solid var(--brand-blush);
   box-shadow: none;
   transition: border-color 0.15s ease;
 }
@@ -148,7 +157,7 @@ body {
 /* Subtle divider: use as <div class="gold-divider"> */
 .gold-divider {
   height: 1px;
-  background: var(--brand-sand);
+  background: var(--brand-border);
   margin: 0.75rem 0;
 }
 

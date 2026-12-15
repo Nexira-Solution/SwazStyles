@@ -4,10 +4,10 @@ import { useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const GOLD = '#C49A45';
-const TEAL = '#064E4A';
-const CREAM_GLASS = 'rgba(255,253,245,0.9)';
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const GOLD = '#D4AF37';
+const PRIMARY = '#6B0D3B';
+const CREAM_GLASS = 'rgba(255,249,244,0.9)';
 
 // `peachLight` and `line` are passed in by the parent (ColorPackSelector).
 // The prop name `peachLight` is kept so callers don't need to change.
@@ -67,7 +67,7 @@ export default function ComboImageGallery({ images, alt, peachLight, line, badge
                   disabled={activeIdx === 0}
                   aria-label="Previous image"
                   className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 items-center justify-center disabled:opacity-0 transition-opacity"
-                  style={{ background: CREAM_GLASS, color: TEAL, borderRadius: '2px' }}
+                  style={{ background: CREAM_GLASS, color: PRIMARY, borderRadius: '2px' }}
                 >
                   <ChevronLeft size={16} strokeWidth={2} />
                 </button>
@@ -77,7 +77,7 @@ export default function ComboImageGallery({ images, alt, peachLight, line, badge
                   disabled={activeIdx === list.length - 1}
                   aria-label="Next image"
                   className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 items-center justify-center disabled:opacity-0 transition-opacity"
-                  style={{ background: CREAM_GLASS, color: TEAL, borderRadius: '2px' }}
+                  style={{ background: CREAM_GLASS, color: PRIMARY, borderRadius: '2px' }}
                 >
                   <ChevronRight size={16} strokeWidth={2} />
                 </button>
@@ -92,7 +92,7 @@ export default function ComboImageGallery({ images, alt, peachLight, line, badge
                       className="h-1.5 rounded-full transition-all"
                       style={{
                         width: activeIdx === i ? '16px' : '6px',
-                        background: activeIdx === i ? GOLD : 'rgba(255,253,245,0.85)',
+                        background: activeIdx === i ? GOLD : 'rgba(255,249,244,0.85)',
                       }}
                     />
                   ))}

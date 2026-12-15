@@ -6,14 +6,15 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
-// Theme: #064E4A (deep teal), #C49A45 (gold), #FFFDF5 (cream), #172A29 (dark teal), #E7DCC5 (sand)
-const INK = '#172A29';          // primary text
-const INK_SOFT = '#6B7F7C';     // muted text (derived teal-gray)
-const PEACH = '#C49A45';        // accent (gold) - ring around the success icon
-const PEACH_WASH = '#E7DCC5';   // icon circle background (sand)
-const LINE = '#E7DCC5';         // borders (sand)
-const PAPER = '#FFFDF5';        // page background (cream)
-const SAGE = '#064E4A';         // deep teal (success icon, total, primary button)
+// Theme: #6B0D3B (primary), #E60062 (secondary), #C9A0DC (accent), #FDE7EF (light pink),
+// #FFF9F4 (background), #D4AF37 (gold), #2E1A27 (dark text), #6C6C6C (muted text)
+const INK = '#2E1A27';          // primary text
+const INK_SOFT = '#6C6C6C';     // muted text
+const GOLD = '#D4AF37';         // accent - ring around the success icon
+const BLUSH = '#FDE7EF';        // icon circle background (light pink)
+const LINE = '#F6CFDD';         // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';        // page background
+const PRIMARY = '#6B0D3B';      // success icon, heading, total, primary button
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
 
 export default function OrderSuccessPage() {
@@ -38,12 +39,12 @@ export default function OrderSuccessPage() {
     <div className="max-w-xl mx-auto px-5 py-20 text-center" style={{ background: PAPER }}>
       <div
         className="inline-flex items-center justify-center w-16 h-16 mb-5"
-        style={{ background: PEACH_WASH, border: `1px solid ${PEACH}`, borderRadius: '50%' }}
+        style={{ background: BLUSH, border: `1px solid ${GOLD}`, borderRadius: '50%' }}
       >
-        <CheckCircle2 size={30} strokeWidth={1.5} style={{ color: SAGE }} />
+        <CheckCircle2 size={30} strokeWidth={1.5} style={{ color: PRIMARY }} />
       </div>
 
-      <h1 className="text-[24px] sm:text-[28px]" style={{ fontFamily: FONT_SERIF, color: INK }}>
+      <h1 className="text-[24px] sm:text-[28px]" style={{ fontFamily: FONT_SERIF, color: PRIMARY }}>
         Order placed successfully
       </h1>
 
@@ -52,7 +53,7 @@ export default function OrderSuccessPage() {
           Order Number <span style={{ color: INK }}>— {order.orderNumber}</span>
         </p>
         <p className="text-sm" style={{ color: INK_SOFT }}>
-          Total <span className="font-semibold" style={{ color: SAGE }}>— {formatINR(order.total)}</span>
+          Total <span className="font-semibold" style={{ color: PRIMARY }}>— {formatINR(order.total)}</span>
         </p>
       </div>
 
@@ -64,14 +65,14 @@ export default function OrderSuccessPage() {
         <Link
           href={`/invoice/${order._id}`}
           className="px-6 py-3 text-sm font-medium transition-opacity active:opacity-70"
-          style={{ border: `1px solid ${INK}`, color: INK, background: PAPER, borderRadius: '4px' }}
+          style={{ border: `1px solid ${PRIMARY}`, color: PRIMARY, background: PAPER, borderRadius: '4px' }}
         >
           View Invoice
         </Link>
         <Link
           href="/"
           className="px-6 py-3 text-sm font-medium transition-opacity active:opacity-80"
-          style={{ background: SAGE, color: PAPER, borderRadius: '4px' }}
+          style={{ background: PRIMARY, color: PAPER, borderRadius: '4px' }}
         >
           Continue Shopping
         </Link>

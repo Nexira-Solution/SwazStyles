@@ -5,16 +5,16 @@ import toast from 'react-hot-toast';
 import { totalPiecesOf } from '@/lib/comboPieces';
 
 const CartContext = createContext(null);
-const STORAGE_KEY = 'lb_cart_v1';
+const STORAGE_KEY = 'ss_cart_v1';
 
-// ── Brand tokens: teal / gold / cream theme ────────────────
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL  = '#064E4A';
-const GOLD  = '#C49A45';
-const SAND  = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const INK   = '#172A29';
-const RUST  = '#B0503A'; // kept as-is: out-of-stock / error needs to read as a warning
+// ── Brand tokens: burgundy / pink / gold theme ─────────────
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY    = '#6B0D3B';
+const GOLD       = '#D4AF37';
+const ACCENT     = '#C9A0DC';
+const BACKGROUND = '#FFF9F4';
+const INK        = '#2E1A27';
+const RUST       = '#B0503A'; // kept as-is: out-of-stock / error needs to read as a warning
 
 const toastBase = {
   duration: 2500,
@@ -23,10 +23,10 @@ const toastBase = {
     fontSize: '13px',
     fontWeight: 600,
     color: INK,
-    background: PAPER,
+    background: BACKGROUND,
     borderRadius: '4px',
     padding: '10px 14px',
-    boxShadow: '0 2px 12px rgba(23,42,41,0.10)',
+    boxShadow: '0 2px 12px rgba(46,26,39,0.10)',
     borderLeft: `3px solid ${GOLD}`,
   },
 };
@@ -36,7 +36,7 @@ function brandToast(message, opts = {}) {
     () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
         <span>{message}</span>
-        <span style={{ fontSize: 9, color: TEAL, fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase' }}>
+        <span style={{ fontSize: 9, color: PRIMARY, fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase' }}>
           Shea Fashions
         </span>
       </div>
@@ -45,7 +45,7 @@ function brandToast(message, opts = {}) {
   );
 }
 
-const warnStyle = { ...toastBase.style, borderLeftColor: SAND };
+const warnStyle = { ...toastBase.style, borderLeftColor: ACCENT };
 
 // A cart/order line is unique per product+variant+size AND per sleeve/zip/
 // pant/shawl selection, and for color-pack combos per pack size + color
@@ -251,7 +251,7 @@ export function CartProvider({ children }) {
     commit([]);
     brandToast('Cart cleared', {
       icon: '✕',
-      style: { ...toastBase.style, borderLeftColor: TEAL },
+      style: { ...toastBase.style, borderLeftColor: PRIMARY },
     });
   }, [commit]);
 

@@ -4,15 +4,15 @@ import Image from 'next/image';
 import { Star, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 
-// Design tokens — shared teal / gold / cream theme
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL = '#064E4A';
-const GOLD = '#C49A45';
-const INK = '#172A29';
-const INK_FAINT = '#6B7C7A';
-const HAIRLINE = '#E7DCC5';
-const WASH = '#F5EFE0';
-const PAPER = '#FFFDF5';
+// Design tokens — shared burgundy / gold / cream theme
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const PRIMARY = '#6B0D3B';
+const GOLD = '#D4AF37';
+const INK = '#2E1A27';
+const INK_FAINT = '#6C6C6C';
+const HAIRLINE = '#F0D3DF';
+const WASH = '#FDE7EF';
+const BACKGROUND = '#FFF9F4';
 
 const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONT_SERIF = "Georgia, 'Times New Roman', serif";
@@ -44,7 +44,7 @@ export default function ReviewSection({ reviews }) {
   return (
     <section
       className="py-16 border-t"
-      style={{ background: PAPER, borderColor: HAIRLINE, fontFamily: FONT_SANS }}
+      style={{ background: BACKGROUND, borderColor: HAIRLINE, fontFamily: FONT_SANS }}
     >
       <div className="max-w-6xl mx-auto px-4">
 
@@ -58,7 +58,7 @@ export default function ReviewSection({ reviews }) {
           </p>
           <h2
             className="mt-3 text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: TEAL, fontFamily: FONT_SERIF }}
+            style={{ color: PRIMARY, fontFamily: FONT_SERIF }}
           >
             What They&rsquo;re Saying
           </h2>
@@ -77,16 +77,16 @@ export default function ReviewSection({ reviews }) {
           <div className="hidden sm:flex items-center gap-2 mt-5">
             <button
               onClick={() => scrollByAmount(-1)}
-              className="w-9 h-9 flex items-center justify-center rounded-full transition-colors hover:bg-[#E7DCC5]"
-              style={{ background: 'transparent', color: TEAL, border: `1px solid ${HAIRLINE}` }}
+              className="w-9 h-9 flex items-center justify-center rounded-full transition-colors hover:bg-[#FDE7EF]"
+              style={{ background: 'transparent', color: PRIMARY, border: `1px solid ${HAIRLINE}` }}
               aria-label="Previous reviews"
             >
               <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => scrollByAmount(1)}
-              className="w-9 h-9 flex items-center justify-center rounded-full transition-colors hover:bg-[#E7DCC5]"
-              style={{ background: 'transparent', color: TEAL, border: `1px solid ${HAIRLINE}` }}
+              className="w-9 h-9 flex items-center justify-center rounded-full transition-colors hover:bg-[#FDE7EF]"
+              style={{ background: 'transparent', color: PRIMARY, border: `1px solid ${HAIRLINE}` }}
               aria-label="Next reviews"
             >
               <ChevronRight size={16} strokeWidth={1.5} />
@@ -104,7 +104,7 @@ export default function ReviewSection({ reviews }) {
               key={r._id}
               data-review-card
               className="snap-start shrink-0 w-[250px] sm:w-[290px] pt-5"
-              style={{ borderTop: `1px solid ${TEAL}` }}
+              style={{ borderTop: `1px solid ${PRIMARY}` }}
             >
               {/* Rating */}
               <div className="flex items-center gap-1 mb-4">
@@ -148,9 +148,9 @@ export default function ReviewSection({ reviews }) {
                   />
                   <span
                     className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ background: 'rgba(23,42,41,0.4)' }}
+                    style={{ background: 'rgba(46,26,39,0.4)' }}
                   >
-                    <ZoomIn size={16} color={PAPER} strokeWidth={1.75} />
+                    <ZoomIn size={16} color={BACKGROUND} strokeWidth={1.75} />
                   </span>
                 </button>
               )}
@@ -158,7 +158,7 @@ export default function ReviewSection({ reviews }) {
               {/* Footer */}
               <p
                 className="text-[11px] font-bold tracking-[1.5px] uppercase"
-                style={{ color: TEAL }}
+                style={{ color: PRIMARY }}
               >
                 {r.customerName}
               </p>
@@ -179,14 +179,14 @@ export default function ReviewSection({ reviews }) {
       {lightbox && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center px-4"
-          style={{ background: 'rgba(23,42,41,0.85)' }}
+          style={{ background: 'rgba(46,26,39,0.85)' }}
           onClick={() => setLightbox(null)}
         >
           <button
             type="button"
             onClick={() => setLightbox(null)}
             className="absolute top-5 right-5 p-2 transition-colors"
-            style={{ color: PAPER }}
+            style={{ color: BACKGROUND }}
             aria-label="Close"
           >
             <X size={22} strokeWidth={1.5} />
@@ -194,7 +194,7 @@ export default function ReviewSection({ reviews }) {
 
           <div
             className="relative w-full max-w-xl"
-            style={{ background: PAPER, border: `1px solid ${HAIRLINE}` }}
+            style={{ background: BACKGROUND, border: `1px solid ${HAIRLINE}` }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full aspect-square" style={{ background: WASH }}>
@@ -211,7 +211,7 @@ export default function ReviewSection({ reviews }) {
               <div className="px-4 py-3 text-center" style={{ borderTop: `1px solid ${HAIRLINE}` }}>
                 <p
                   className="text-[11px] font-bold tracking-[1.5px] uppercase"
-                  style={{ color: TEAL }}
+                  style={{ color: PRIMARY }}
                 >
                   {lightbox.customerName}
                 </p>

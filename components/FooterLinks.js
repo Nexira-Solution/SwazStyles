@@ -4,12 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Instagram, ChevronDown } from 'lucide-react';
 
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
 // Keep in sync with Footer.
-const ACCENT = '#C49A45';
-const TEXT = '#FFFDF5';
-const TEXT_SOFT = 'rgba(255,253,245,0.72)';
-const LINE = 'rgba(255,253,245,0.18)';
+const ACCENT = '#D4AF37';
+const TEXT = '#FFF9F4';
+const TEXT_SOFT = 'rgba(255,249,244,0.72)';
+const LINE = 'rgba(255,249,244,0.18)';
 
 // Formats an Indian number for display: 9092955054 or 919092955054 -> +91 90929 55054
 function formatPhone(num = '') {

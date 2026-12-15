@@ -16,23 +16,27 @@ module.exports = {
         },
       },
       colors: {
-        // Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
+        // Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
         brand: {
           // New names (use these going forward)
-          teal: '#064E4A',       // primary brand color (CTAs, headings, prices)
-          tealdark: '#043B38',   // darker teal, for hovers (derived)
-          gold: '#C49A45',       // accent
-          cream: '#FFFDF5',      // page background
-          sand: '#E7DCC5',       // borders, soft fills
-          ink: '#172A29',        // text
+          primary: '#6B0D3B',      // primary brand color (CTAs, headings, prices)
+          primarydark: '#4F0A2C',  // darker primary, for hovers (derived)
+          secondary: '#E60062',    // bright pink, highlights and key actions
+          accent: '#C9A0DC',       // soft lavender accent
+          blush: '#FDE7EF',        // light pink, soft fills and borders
+          cream: '#FFF9F4',        // page background
+          gold: '#D4AF37',         // gold accent
+          ink: '#2E1A27',          // dark text
+          muted: '#6C6C6C',        // secondary text
 
-          // Legacy names: kept so existing classes like bg-brand-magenta keep working.
+          // Legacy names: kept so existing classes keep working.
           // They now resolve to the new palette.
-          magenta: '#064E4A',    // was maroon primary -> teal
-          rose: '#0B6B66',       // was lighter maroon hover -> lighter teal (derived)
-          pink: '#C49A45',       // was bright red accent -> gold
-          green: '#2F7F78',      // was light green highlight -> mid teal (derived)
-          deepgreen: '#064E4A'   // was forest green -> teal
+          magenta: '#6B0D3B',      // primary
+          rose: '#8A1450',         // lighter primary for hovers (derived)
+          pink: '#E60062',         // secondary pink
+          green: '#C9A0DC',        // light highlight -> accent lavender
+          deepgreen: '#6B0D3B',    // primary
+          sand: '#FDE7EF',         // borders, soft fills -> light pink
         }
       },
       fontFamily: {
@@ -40,7 +44,7 @@ module.exports = {
         body: ['var(--font-body)']
       },
       boxShadow: {
-        soft: '0 8px 30px -8px rgba(6,78,74,0.18)'
+        soft: '0 8px 30px -8px rgba(107,13,59,0.18)'
       },
       borderRadius: {
         xl2: '1.25rem'

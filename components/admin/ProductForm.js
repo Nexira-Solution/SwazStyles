@@ -6,15 +6,15 @@ import toast from 'react-hot-toast';
 import { Plus, Trash2, Upload, Loader2, X } from 'lucide-react';
 import { INDIAN_STATES } from '@/lib/indianStates';
 
-// Design tokens — same teal / gold / cream system as the rest of the site.
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';
-const WASH = '#F5EFE0';
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const DISABLED_BG = '#F1EBDC';
+// Design tokens: same plum / pink / gold system as the rest of the site.
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';
+const WASH = '#FDE7EF';           // light pink (upload slots)
+const LINE = '#F6CFDD';           // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
+const DISABLED_BG = '#F6EEF1';    // disabled field background (derived)
 
 function emptySize() {
   // price '' = "use the variant price"
@@ -24,7 +24,7 @@ function emptySize() {
 function emptyVariant() {
   return {
     color: '',
-    colorHex: '#064E4A',
+    colorHex: '#6B0D3B',
     images: [''],
     price: '',
     compareAtPrice: '',
@@ -82,7 +82,7 @@ const cardStyle = {
 const sectionHeadStyle = {
   fontSize: '11px',
   fontWeight: '500',
-  color: TEAL,
+  color: PRIMARY,
   textTransform: 'uppercase',
   letterSpacing: '0.14em',
   fontFamily: 'sans-serif',
@@ -121,7 +121,7 @@ function ImageSlot({ value, onChange, onRemove, showRemove }) {
           width: '48px',
           height: '48px',
           borderRadius: '4px',
-          border: `1.5px dashed ${TEAL}`,
+          border: `1.5px dashed ${PRIMARY}`,
           background: WASH,
           display: 'flex',
           alignItems: 'center',
@@ -134,10 +134,10 @@ function ImageSlot({ value, onChange, onRemove, showRemove }) {
         ) : uploading ? (
           <Loader2 size={16} className="animate-spin" style={{ color: INK }} />
         ) : (
-          <Upload size={14} style={{ color: TEAL }} />
+          <Upload size={14} style={{ color: PRIMARY }} />
         )}
         {uploading && value && (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(255,253,245,0.7)' }}>
+          <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(255,249,244,0.7)' }}>
             <Loader2 size={14} className="animate-spin" style={{ color: INK }} />
           </div>
         )}
@@ -149,7 +149,7 @@ function ImageSlot({ value, onChange, onRemove, showRemove }) {
         style={{ ...inputStyle, marginTop: 0, flex: 1 }}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onFocus={(e) => (e.target.style.borderColor = TEAL)}
+        onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
         onBlur={(e) => (e.target.style.borderColor = LINE)}
       />
 
@@ -176,8 +176,8 @@ function AddonOptionsEditor({ title, options, onAdd, onUpdate, onRemove }) {
           className="flex items-center gap-1 text-sm font-medium px-3 py-1.5"
           style={{
             background: PAPER,
-            color: TEAL,
-            border: `1px solid ${TEAL}`,
+            color: PRIMARY,
+            border: `1px solid ${PRIMARY}`,
             borderRadius: '4px',
             fontFamily: 'sans-serif',
             cursor: 'pointer',
@@ -209,7 +209,7 @@ function AddonOptionsEditor({ title, options, onAdd, onUpdate, onRemove }) {
               style={{ ...inputStyle, marginTop: 0 }}
               value={opt.name}
               onChange={(e) => onUpdate(idx, 'name', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
             <input
@@ -218,7 +218,7 @@ function AddonOptionsEditor({ title, options, onAdd, onUpdate, onRemove }) {
               style={{ ...inputStyle, marginTop: 0 }}
               value={opt.price}
               onChange={(e) => onUpdate(idx, 'price', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
             <input
@@ -227,7 +227,7 @@ function AddonOptionsEditor({ title, options, onAdd, onUpdate, onRemove }) {
               style={{ ...inputStyle, marginTop: 0 }}
               value={opt.stock}
               onChange={(e) => onUpdate(idx, 'stock', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
             <input
@@ -235,7 +235,7 @@ function AddonOptionsEditor({ title, options, onAdd, onUpdate, onRemove }) {
               style={{ ...inputStyle, marginTop: 0 }}
               value={opt.sku}
               onChange={(e) => onUpdate(idx, 'sku', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -494,7 +494,7 @@ export default function ProductForm({ initial, productId }) {
               style={inputStyle}
               value={form.name}
               onChange={(e) => update('name', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -515,7 +515,7 @@ export default function ProductForm({ initial, productId }) {
               style={inputStyle}
               value={form.category?._id || form.category}
               onChange={(e) => update('category', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             >
               <option value="">Select category</option>
@@ -528,7 +528,7 @@ export default function ProductForm({ initial, productId }) {
               style={inputStyle}
               value={form.fabric}
               onChange={(e) => update('fabric', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -538,7 +538,7 @@ export default function ProductForm({ initial, productId }) {
               style={inputStyle}
               value={Array.isArray(form.tags) ? form.tags.join(', ') : ''}
               onChange={(e) => update('tags', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -552,7 +552,7 @@ export default function ProductForm({ initial, productId }) {
               style={inputStyle}
               value={form.weight ?? ''}
               onChange={(e) => update('weight', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -563,7 +563,7 @@ export default function ProductForm({ initial, productId }) {
               rows={3}
               value={form.description}
               onChange={(e) => update('description', e.target.value)}
-              onFocus={(e) => (e.target.style.borderColor = TEAL)}
+              onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
               onBlur={(e) => (e.target.style.borderColor = LINE)}
             />
           </div>
@@ -584,7 +584,7 @@ export default function ProductForm({ initial, productId }) {
                     type="button"
                     onClick={() => removeSizeChartImage(idx)}
                     className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center"
-                    style={{ background: 'rgba(23,42,41,0.7)', color: PAPER }}
+                    style={{ background: 'rgba(46,26,39,0.7)', color: PAPER }}
                     aria-label="Remove size chart image"
                   >
                     <X size={12} />
@@ -596,7 +596,7 @@ export default function ProductForm({ initial, productId }) {
                 disabled={sizeChartUploading}
                 onClick={() => sizeChartFileRef.current?.click()}
                 className="aspect-square flex flex-col items-center justify-center gap-1 disabled:opacity-50"
-                style={{ borderRadius: '4px', border: `1.5px dashed ${TEAL}`, background: WASH, color: TEAL, cursor: 'pointer' }}
+                style={{ borderRadius: '4px', border: `1.5px dashed ${PRIMARY}`, background: WASH, color: PRIMARY, cursor: 'pointer' }}
               >
                 {sizeChartUploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
                 <span style={{ fontSize: '10px', fontFamily: 'sans-serif' }}>{sizeChartUploading ? 'Uploading…' : 'Add'}</span>
@@ -618,7 +618,7 @@ export default function ProductForm({ initial, productId }) {
                       type="checkbox"
                       checked={(form.sleeveOptions || []).includes(opt)}
                       onChange={() => toggleArrayValue('sleeveOptions', opt)}
-                      style={{ accentColor: TEAL, width: '15px', height: '15px' }}
+                      style={{ accentColor: PRIMARY, width: '15px', height: '15px' }}
                     />
                     {opt}
                   </label>
@@ -636,7 +636,7 @@ export default function ProductForm({ initial, productId }) {
                       type="checkbox"
                       checked={(form.zipOptions || []).includes(opt)}
                       onChange={() => toggleArrayValue('zipOptions', opt)}
-                      style={{ accentColor: TEAL, width: '15px', height: '15px' }}
+                      style={{ accentColor: PRIMARY, width: '15px', height: '15px' }}
                     />
                     {opt}
                   </label>
@@ -660,7 +660,7 @@ export default function ProductForm({ initial, productId }) {
                     name="freeShippingMode"
                     checked={shipMode === val}
                     onChange={() => setShipMode(val)}
-                    style={{ accentColor: TEAL, width: '15px', height: '15px' }}
+                    style={{ accentColor: PRIMARY, width: '15px', height: '15px' }}
                   />
                   {text}
                 </label>
@@ -670,7 +670,7 @@ export default function ProductForm({ initial, productId }) {
             {shipMode === 'states' && (
               <div className="mt-3">
                 <div className="flex gap-4 mb-2" style={{ fontSize: '12px', fontFamily: 'sans-serif' }}>
-                  <button type="button" style={{ color: TEAL, fontWeight: 500 }} onClick={() => update('freeShippingStates', [...INDIAN_STATES])}>
+                  <button type="button" style={{ color: PRIMARY, fontWeight: 500 }} onClick={() => update('freeShippingStates', [...INDIAN_STATES])}>
                     Select all
                   </button>
                   <button type="button" style={{ color: INK_SOFT, fontWeight: 500 }} onClick={() => update('freeShippingStates', [])}>
@@ -688,7 +688,7 @@ export default function ProductForm({ initial, productId }) {
                         type="checkbox"
                         checked={(form.freeShippingStates || []).includes(st)}
                         onChange={() => toggleArrayValue('freeShippingStates', st)}
-                        style={{ accentColor: TEAL, width: '15px', height: '15px' }}
+                        style={{ accentColor: PRIMARY, width: '15px', height: '15px' }}
                       />
                       {st}
                     </label>
@@ -721,7 +721,7 @@ export default function ProductForm({ initial, productId }) {
                   type="checkbox"
                   checked={!!form[key]}
                   onChange={(e) => update(key, e.target.checked)}
-                  style={{ accentColor: TEAL, width: '15px', height: '15px' }}
+                  style={{ accentColor: PRIMARY, width: '15px', height: '15px' }}
                 />
                 {label}
               </label>
@@ -740,19 +740,19 @@ export default function ProductForm({ initial, productId }) {
             className="flex items-center gap-1 text-sm font-medium px-4 py-2 transition-colors"
             style={{
               background: PAPER,
-              color: TEAL,
-              border: `1px solid ${TEAL}`,
+              color: PRIMARY,
+              border: `1px solid ${PRIMARY}`,
               borderRadius: '4px',
               fontFamily: 'sans-serif',
               cursor: 'pointer',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = TEAL;
+              e.currentTarget.style.background = PRIMARY;
               e.currentTarget.style.color = PAPER;
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = PAPER;
-              e.currentTarget.style.color = TEAL;
+              e.currentTarget.style.color = PRIMARY;
             }}
           >
             <Plus size={16} /> Add Variant
@@ -787,7 +787,7 @@ export default function ProductForm({ initial, productId }) {
                 style={inputStyle}
                 value={v.color}
                 onChange={(e) => updateVariant(vIdx, 'color', e.target.value)}
-                onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                 onBlur={(e) => (e.target.style.borderColor = LINE)}
               />
               <input
@@ -802,7 +802,7 @@ export default function ProductForm({ initial, productId }) {
                 style={inputStyle}
                 value={v.price}
                 onChange={(e) => updateVariant(vIdx, 'price', e.target.value)}
-                onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                 onBlur={(e) => (e.target.style.borderColor = LINE)}
               />
               <input
@@ -811,7 +811,7 @@ export default function ProductForm({ initial, productId }) {
                 style={inputStyle}
                 value={v.compareAtPrice}
                 onChange={(e) => updateVariant(vIdx, 'compareAtPrice', e.target.value)}
-                onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                 onBlur={(e) => (e.target.style.borderColor = LINE)}
               />
             </div>
@@ -831,7 +831,7 @@ export default function ProductForm({ initial, productId }) {
             <button
               type="button"
               onClick={() => addVariantImage(vIdx)}
-              style={{ fontSize: '12px', color: TEAL, fontFamily: 'sans-serif', fontWeight: '500', marginBottom: '12px', cursor: 'pointer' }}
+              style={{ fontSize: '12px', color: PRIMARY, fontFamily: 'sans-serif', fontWeight: '500', marginBottom: '12px', cursor: 'pointer' }}
             >
               + Add another image
             </button>
@@ -849,7 +849,7 @@ export default function ProductForm({ initial, productId }) {
                   style={{ ...inputStyle, width: '140px', marginTop: 0 }}
                   value={s.size}
                   onChange={(e) => updateSize(vIdx, sIdx, 'size', e.target.value)}
-                  onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                  onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                   onBlur={(e) => (e.target.style.borderColor = LINE)}
                 />
                 <input
@@ -858,7 +858,7 @@ export default function ProductForm({ initial, productId }) {
                   style={{ ...inputStyle, width: '90px', marginTop: 0 }}
                   value={s.stock}
                   onChange={(e) => updateSize(vIdx, sIdx, 'stock', e.target.value)}
-                  onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                  onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                   onBlur={(e) => (e.target.style.borderColor = LINE)}
                 />
                 <input
@@ -868,7 +868,7 @@ export default function ProductForm({ initial, productId }) {
                   style={{ ...inputStyle, width: '140px', marginTop: 0 }}
                   value={s.price ?? ''}
                   onChange={(e) => updateSize(vIdx, sIdx, 'price', e.target.value)}
-                  onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                  onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                   onBlur={(e) => (e.target.style.borderColor = LINE)}
                 />
                 <input
@@ -876,7 +876,7 @@ export default function ProductForm({ initial, productId }) {
                   style={{ ...inputStyle, flex: 1, minWidth: '120px', marginTop: 0 }}
                   value={s.sku}
                   onChange={(e) => updateSize(vIdx, sIdx, 'sku', e.target.value)}
-                  onFocus={(e) => (e.target.style.borderColor = TEAL)}
+                  onFocus={(e) => (e.target.style.borderColor = PRIMARY)}
                   onBlur={(e) => (e.target.style.borderColor = LINE)}
                 />
                 <button
@@ -892,7 +892,7 @@ export default function ProductForm({ initial, productId }) {
             <button
               type="button"
               onClick={() => addSize(vIdx)}
-              style={{ fontSize: '12px', color: TEAL, fontFamily: 'sans-serif', fontWeight: '500', cursor: 'pointer' }}
+              style={{ fontSize: '12px', color: PRIMARY, fontFamily: 'sans-serif', fontWeight: '500', cursor: 'pointer' }}
             >
               + Add size
             </button>
@@ -923,7 +923,7 @@ export default function ProductForm({ initial, productId }) {
         disabled={saving}
         className="w-full sm:w-auto px-8 py-3 font-medium text-sm transition-opacity"
         style={{
-          background: TEAL,
+          background: PRIMARY,
           color: PAPER,
           border: 'none',
           borderRadius: '4px',

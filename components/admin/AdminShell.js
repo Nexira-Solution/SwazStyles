@@ -8,14 +8,14 @@ import {
   Clapperboard, Star, Ticket, Layers, FileBarChart, Settings as SettingsIcon, Menu, X, LogOut
 } from 'lucide-react';
 
-// Design tokens — same teal / gold / cream system as the rest of the site.
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const INK = '#172A29';
-const INK_SOFT = '#6B7C7A';
-const TEAL = '#064E4A';
-const WASH = '#F5EFE0';   // hover fill (light tint of sand)
-const LINE = '#E7DCC5';
-const PAPER = '#FFFDF5';
+// Design tokens: same plum / pink / gold system as the rest of the site.
+// Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
+const INK = '#2E1A27';
+const INK_SOFT = '#6C6C6C';
+const PRIMARY = '#6B0D3B';
+const WASH = '#FDE7EF';   // hover fill (light pink)
+const LINE = '#F6CFDD';   // borders, visible on cream (derived)
+const PAPER = '#FFF9F4';
 
 const NAV = [
   { href: '/admin',            label: 'Dashboard',     icon: LayoutDashboard },
@@ -29,7 +29,7 @@ const NAV = [
   { href: '/admin/reviews',    label: 'Reviews',       icon: Star },
   { href: '/admin/coupons',    label: 'Coupons',       icon: Ticket },
   { href: '/admin/reports',    label: 'Sales Reports', icon: FileBarChart },
-     { href: '/admin/cofounder', label: 'AI Cofounder', icon: Sparkles },
+    //  { href: '/admin/cofounder', label: 'AI Cofounder', icon: Sparkles },
   { href: '/admin/settings',   label: 'Settings',      icon: SettingsIcon },
 ];
 
@@ -49,7 +49,7 @@ export default function AdminShell({ admin, children }) {
       {open && (
         <div
           className="fixed inset-0 z-40 lg:hidden"
-          style={{ background: 'rgba(23,42,41,0.4)' }}
+          style={{ background: 'rgba(46,26,39,0.4)' }}
           onClick={() => setOpen(false)}
         />
       )}
@@ -70,8 +70,8 @@ export default function AdminShell({ admin, children }) {
           style={{ borderBottom: `1px solid ${LINE}` }}
         >
           <div className="flex flex-col leading-tight">
-            <span className="font-medium text-base" style={{ color: TEAL }}>
-              Shea Fashions
+            <span className="font-medium text-base" style={{ color: PRIMARY }}>
+              Swaz Styles
             </span>
             <span
               className="text-[10px] tracking-widest uppercase mt-0.5"
@@ -102,7 +102,7 @@ export default function AdminShell({ admin, children }) {
                 className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors"
                 style={{
                   borderRadius: '4px',
-                  background: active ? TEAL : 'transparent',
+                  background: active ? PRIMARY : 'transparent',
                   color: active ? PAPER : INK_SOFT,
                 }}
                 onMouseEnter={(e) => {
@@ -159,8 +159,8 @@ export default function AdminShell({ admin, children }) {
           <button onClick={() => setOpen(true)} style={{ color: INK }} aria-label="Open menu">
             <Menu size={22} />
           </button>
-          <span className="font-medium text-base" style={{ color: TEAL }}>
-            Shea Fashions Admin
+          <span className="font-medium text-base" style={{ color: PRIMARY }}>
+            Swaz Styles Admin
           </span>
         </header>
 
