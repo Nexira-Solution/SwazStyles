@@ -35,7 +35,7 @@ export default function HomeProductSections({ newArrivals, bestSellers, topSelle
   return (
     <>
       {/* ── Size filter: pick a size and only that size is shown below ── */}
-      {sizes.length > 0 && (
+      {/* {sizes.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 pt-6">
           <div
             className="flex items-center gap-3 py-3"
@@ -86,7 +86,7 @@ export default function HomeProductSections({ newArrivals, bestSellers, topSelle
             </div>
           )}
         </section>
-      )}
+      )} */}
 
       {/* ── New Arrivals: sticky intro panel on the left, product grid on the right ── */}
       {newItems.length > 0 && (

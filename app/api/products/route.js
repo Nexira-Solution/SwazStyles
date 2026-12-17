@@ -33,7 +33,18 @@ export async function GET(req) {
     }
 
     const size = searchParams.get('size');
-    if (size) query['variants.sizes.size'] = size;
+    // Admin screens can pass ?includeOutOfStock=true to see everything
+    const includeOutOfStock = searchParams.get('includeOutOfStock') === 'true';
+
+    if (includeOutOfStock) {
+      if (size) query['variants.sizes.size'] = size;
+    } else if (size) {
+      // The selected size must have stock in at least one colour
+      query['variants.sizes'] = { $elemMatch: { size, stock: { $gt: 0 } } };
+    } else {
+      // Any size of any colour has stock
+      query['variants.sizes.stock'] = { $gt: 0 };
+    }
 
     const minPrice = searchParams.get('minPrice');
     const maxPrice = searchParams.get('maxPrice');

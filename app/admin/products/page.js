@@ -6,6 +6,13 @@ import toast from 'react-hot-toast';
 import { Plus, Pencil, Trash2, Search, X, UploadCloud } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
+const PAGE_SIZE = 20; // products per page
+
+// First image of the first colour that has one
+function productImage(p) {
+  return p.variants?.find((v) => v.images?.[0])?.images[0] || null;
+}
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -14,10 +21,15 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest'); // newest | category | name | priceLow | priceHigh
+  const [page, setPage] = useState(1);
+  const [zoomImage, setZoomImage] = useState(null); // { src, alt } | null
 
   async function load() {
     setLoading(true);
-    const res = await fetch('/api/products?limit=100');
+    // All products, including sold-out ones. t= avoids a stale cached list after deleting.
+    const res = await fetch(`/api/products?limit=all&includeOutOfStock=true&t=${Date.now()}`, {
+      cache: 'no-store'
+    });
     const data = await res.json();
     setProducts(data.products || []);
     setLoading(false);
@@ -74,6 +86,25 @@ export default function AdminProductsPage() {
 
     return list;
   }, [products, search, categoryFilter, sortBy]);
+
+  // Back to page 1 when the filters or sorting change
+  useEffect(() => {
+    setPage(1);
+  }, [search, categoryFilter, sortBy]);
+
+  // Close zoom modal on Escape
+  useEffect(() => {
+    if (!zoomImage) return;
+    function onKey(e) {
+      if (e.key === 'Escape') setZoomImage(null);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomImage]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
     <div>
@@ -137,6 +168,7 @@ export default function AdminProductsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left border-b border-brand-ink/10 text-brand-ink/50">
+                <th className="p-3">Image</th>
                 <th className="p-3">Product</th>
                 <th className="p-3">SKU</th>
                 <th className="p-3">Category</th>
@@ -147,8 +179,25 @@ export default function AdminProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => (
+              {pageItems.map((p) => (
                 <tr key={p._id} className="border-b border-brand-ink/5">
+                  <td className="p-3">
+                    {productImage(p) ? (
+                      <button
+                        type="button"
+                        onClick={() => setZoomImage({ src: productImage(p), alt: p.name })}
+                        className="block w-12 h-16 rounded-lg overflow-hidden border border-brand-ink/10 hover:opacity-80"
+                        title="Click to zoom"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={productImage(p)} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
+                      </button>
+                    ) : (
+                      <div className="w-12 h-16 rounded-lg bg-brand-ink/5 flex items-center justify-center text-center text-[10px] text-brand-ink/30">
+                        No image
+                      </div>
+                    )}
+                  </td>
                   <td className="p-3 font-medium">{p.name}</td>
                   <td className="p-3 text-brand-ink/60">
                     {p.sku || <span className="text-brand-ink/30">—</span>}
@@ -176,6 +225,54 @@ export default function AdminProductsPage() {
                 : 'No products match your filters.'}
             </p>
           )}
+        </div>
+      )}
+
+      {!loading && totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 mt-4">
+          <button
+            type="button"
+            onClick={() => setPage(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="px-4 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-brand-ink/60">
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className="px-4 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {/* Image zoom modal */}
+      {zoomImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setZoomImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomImage(null)}
+            className="absolute top-4 right-4 p-2 text-white/80 hover:text-white"
+            aria-label="Close"
+          >
+            <X size={28} />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={zoomImage.src}
+            alt={zoomImage.alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full rounded-lg shadow-2xl object-contain"
+          />
         </div>
       )}
     </div>

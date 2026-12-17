@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MoreVertical, Heart } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
-import { getVariantTotalStock } from '@/lib/stock';
+import { getVariantTotalStock, getDefaultAvailableVariant } from '@/lib/stock';
 import { useWishlist } from '@/components/WhishlistContext'; // adjust path as needed
 
 // Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
@@ -21,7 +21,8 @@ const FONT_SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const pillBase = { padding: '6px 14px', borderRadius: '999px' };
 
 function ProductCard({ product, priority = false }) {
-  const variant = product.variants?.[0];
+  // First colour that has stock, not just the first colour
+  const variant = getDefaultAvailableVariant(product);
   const image = variant?.images?.[0] || '/placeholder.png';
   const price = product.basePrice || variant?.price || 0;
   const compareAt = variant?.compareAtPrice || 0;
@@ -44,6 +45,9 @@ function ProductCard({ product, priority = false }) {
     },
     [toggleWishlist, wishId]
   );
+
+  // Hide sold-out products. Must stay after all hooks.
+  if (outOfStock) return null;
 
   return (
     <div className="relative" style={{ background: BACKGROUND, fontFamily: FONT_SANS }}>
@@ -74,10 +78,10 @@ function ProductCard({ product, priority = false }) {
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             quality={75}
             priority={priority}
-            className={`object-cover ${outOfStock ? 'grayscale opacity-70' : ''}`}
+            className="object-cover"
           />
 
-          <div className="absolute top-4 left-4">
+          {/* <div className="absolute top-4 left-4">
             {outOfStock ? (
               <span className="text-xs font-semibold uppercase tracking-wider" style={{ ...pillBase, color: BACKGROUND, background: INK_FAINT }}>
                 Out of stock
@@ -91,7 +95,7 @@ function ProductCard({ product, priority = false }) {
                 Sale
               </span>
             ) : null}
-          </div>
+          </div> */}
 
           <span className="absolute bottom-3.5 right-3.5 flex items-center justify-center w-8 h-8" style={{ color: BACKGROUND }}>
             <MoreVertical className="w-5 h-5" strokeWidth={2} />
@@ -118,12 +122,12 @@ function ProductCard({ product, priority = false }) {
                 <span className="text-sm sm:text-base line-through font-light" style={{ color: INK_FAINT }}>
                   {formatINR(compareAt)}
                 </span>
-                <span
+                {/* <span
                   className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded"
                   style={{ color: INK, background: GOLD }}
                 >
                   {discountPct}% off
-                </span>
+                </span> */}
               </>
             )}
           </div>

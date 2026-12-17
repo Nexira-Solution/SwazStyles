@@ -6,6 +6,19 @@ import toast from 'react-hot-toast';
 import { Save, Search, X, ChevronDown, ChevronRight, MessageCircle } from 'lucide-react';
 
 const MAX_SHARE = 10;
+const PAGE_SIZE = 20; // products per page
+
+// Display order for the size dropdown. Other sizes (e.g. 38, 40) sort numerically after these.
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', '5XL', '6XL'];
+
+function compareSizes(a, b) {
+  const ia = SIZE_ORDER.indexOf(a.toUpperCase());
+  const ib = SIZE_ORDER.indexOf(b.toUpperCase());
+  if (ia !== -1 && ib !== -1) return ia - ib;
+  if (ia !== -1) return -1;
+  if (ib !== -1) return 1;
+  return a.localeCompare(b, undefined, { numeric: true });
+}
 
 export default function AdminInventoryPage() {
   const [products, setProducts] = useState([]);
@@ -15,7 +28,10 @@ export default function AdminInventoryPage() {
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sizeFilter, setSizeFilter] = useState('all');
   const [collapsed, setCollapsed] = useState({}); // parentId -> bool
+  const [tab, setTab] = useState('in'); // 'in' | 'out'
+  const [page, setPage] = useState(1);
 
   // --- Image zoom modal state ---
   const [zoomImage, setZoomImage] = useState(null); // { src, alt } | null
@@ -25,8 +41,10 @@ export default function AdminInventoryPage() {
   const [sharing, setSharing] = useState(false);
 
   async function load() {
-    setLoading(true);
-    const res = await fetch('/api/products?limit=200');
+    // t= skips the CDN cache so stock is never stale right after a save
+    const res = await fetch(`/api/products?limit=all&includeOutOfStock=true&t=${Date.now()}`, {
+      cache: 'no-store'
+    });
     const data = await res.json();
     setProducts(data.products || []);
     setLoading(false);
@@ -88,7 +106,20 @@ export default function AdminInventoryPage() {
     return map;
   }, [categories]);
 
-  // --- Search + category filter ---
+  // Every size that exists across all products
+  const sizeOptions = useMemo(() => {
+    const set = new Set();
+    products.forEach((p) => p.variants?.forEach((v) => v.sizes?.forEach((s) => set.add(s.size))));
+    return [...set].sort(compareSizes);
+  }, [products]);
+
+  // Sizes of a colour that match the size filter
+  function visibleSizes(variant) {
+    const sizes = variant.sizes || [];
+    return sizeFilter === 'all' ? sizes : sizes.filter((s) => s.size === sizeFilter);
+  }
+
+  // --- Search + category + size filter ---
   const filteredProducts = useMemo(() => {
     let list = [...products];
 
@@ -109,8 +140,14 @@ export default function AdminInventoryPage() {
       });
     }
 
+    if (sizeFilter !== 'all') {
+      list = list.filter((p) =>
+        p.variants?.some((v) => v.sizes?.some((s) => s.size === sizeFilter))
+      );
+    }
+
     return list;
-  }, [products, search, categoryFilter, catMap]);
+  }, [products, search, categoryFilter, sizeFilter, catMap]);
 
   // --- Category product counts (for summary cards, based on ALL products, not filtered) ---
   const categoryCounts = useMemo(() => {
@@ -132,7 +169,7 @@ export default function AdminInventoryPage() {
     return p.variants.reduce(
       (sum, v) =>
         sum +
-        v.sizes.reduce((s, sz) => {
+        visibleSizes(v).reduce((s, sz) => {
           const key = editKey(p._id, v._id, sz.size);
           const val = edits[key] !== undefined ? Number(edits[key]) : sz.stock;
           return s + (Number(val) || 0);
@@ -141,27 +178,69 @@ export default function AdminInventoryPage() {
     );
   }
 
-  // --- Group filtered products by parent category -> child category ---
-  const grouped = useMemo(() => {
-    const parents = categories.filter((c) => !c.parent);
+  // --- In stock / out of stock split (uses saved stock, so rows don't jump while typing) ---
+  function isSoldOut(p) {
+    return !p.variants?.some((v) => visibleSizes(v).some((sz) => Number(sz.stock) > 0));
+  }
 
-    return parents
-      .map((parent) => {
-        const children = categories.filter((c) => parentId(c) === parent._id);
+  const inStockList = filteredProducts.filter((p) => !isSoldOut(p));
+  const outOfStockList = filteredProducts.filter(isSoldOut);
+  const tabList = tab === 'out' ? outOfStockList : inStockList;
 
-        const childGroups = children
-          .map((child) => ({
-            category: child,
-            products: filteredProducts.filter((p) => catId(p.category) === child._id),
-          }))
-          .filter((g) => g.products.length > 0);
+  // --- Pagination: sort by category first so each category stays together across pages ---
+  const categoryOrder = categories
+    .filter((c) => !c.parent)
+    .flatMap((parent) => [
+      parent._id,
+      ...categories.filter((c) => parentId(c) === parent._id).map((c) => c._id),
+    ]);
 
-        const directProducts = filteredProducts.filter((p) => catId(p.category) === parent._id);
+  function categoryRank(p) {
+    const i = categoryOrder.indexOf(catId(p.category));
+    return i === -1 ? categoryOrder.length : i;
+  }
 
-        return { parent, directProducts, childGroups };
-      })
-      .filter((g) => g.directProducts.length > 0 || g.childGroups.length > 0);
-  }, [categories, filteredProducts]);
+  const totalPages = Math.max(1, Math.ceil(tabList.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = [...tabList]
+    .sort((a, b) => categoryRank(a) - categoryRank(b))
+    .slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  // Back to page 1 when the filters or tab change
+  useEffect(() => {
+    setPage(1);
+  }, [search, categoryFilter, sizeFilter, tab]);
+
+  function goToPage(n) {
+    setPage(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // --- Group the current page by parent category -> child category ---
+  // Full tab list for a set of category ids, so header totals cover all pages
+  function inCategories(ids) {
+    return tabList.filter((p) => ids.includes(catId(p.category)));
+  }
+
+  const grouped = categories
+    .filter((c) => !c.parent)
+    .map((parent) => {
+      const children = categories.filter((c) => parentId(c) === parent._id);
+      const childGroups = children
+        .map((child) => ({
+          category: child,
+          products: pageItems.filter((p) => catId(p.category) === child._id),
+        }))
+        .filter((g) => g.products.length > 0);
+      const directProducts = pageItems.filter((p) => catId(p.category) === parent._id);
+      const all = inCategories([parent._id, ...children.map((c) => c._id)]);
+
+      return { parent, directProducts, childGroups, all };
+    })
+    .filter((g) => g.directProducts.length > 0 || g.childGroups.length > 0);
+
+  // Products with a missing or deleted category would otherwise never be listed
+  const otherProducts = pageItems.filter((p) => categoryRank(p) === categoryOrder.length);
 
   function toggleCollapse(id) {
     setCollapsed((c) => ({ ...c, [id]: !c[id] }));
@@ -189,9 +268,9 @@ export default function AdminInventoryPage() {
 
   function selectAllFiltered() {
     const next = {};
-    filteredProducts.slice(0, MAX_SHARE).forEach((p) => { next[p._id] = true; });
+    pageItems.slice(0, MAX_SHARE).forEach((p) => { next[p._id] = true; });
     setSelected(next);
-    if (filteredProducts.length > MAX_SHARE) toast(`Selected the first ${MAX_SHARE} products`);
+    if (pageItems.length > MAX_SHARE) toast(`Selected the first ${MAX_SHARE} products`);
   }
 
   function productMainImage(p) {
@@ -321,7 +400,7 @@ export default function AdminInventoryPage() {
 
               {/* Colour variants */}
               <div className="mt-3 space-y-3">
-                {p.variants.map((v) => (
+                {p.variants.filter((v) => visibleSizes(v).length > 0).map((v) => (
                   <div key={v._id} className="border-t border-brand-ink/5 pt-3">
                     <div className="flex items-center gap-3">
                       {renderThumb(p, v, 'w-14 h-14')}
@@ -329,7 +408,7 @@ export default function AdminInventoryPage() {
                     </div>
 
                     <div className="mt-2 space-y-2">
-                      {v.sizes.map((s) => {
+                      {visibleSizes(v).map((s) => {
                         const key = editKey(p._id, v._id, s.size);
                         const value = edits[key] !== undefined ? edits[key] : s.stock;
                         return (
@@ -383,7 +462,7 @@ export default function AdminInventoryPage() {
             <tbody>
               {list.flatMap((p) =>
                 p.variants.flatMap((v) =>
-                  v.sizes.map((s) => {
+                  visibleSizes(v).map((s) => {
                     const key = editKey(p._id, v._id, s.size);
                     const value = edits[key] !== undefined ? edits[key] : s.stock;
                     return (
@@ -481,12 +560,24 @@ export default function AdminInventoryPage() {
           ))}
         </select>
 
+        <select
+          value={sizeFilter}
+          onChange={(e) => setSizeFilter(e.target.value)}
+          aria-label="Filter by size"
+          className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-base sm:text-sm rounded-lg border border-brand-ink/10 outline-none"
+        >
+          <option value="all">All Sizes</option>
+          {sizeOptions.map((size) => (
+            <option key={size} value={size}>Size {size}</option>
+          ))}
+        </select>
+
         <button
           onClick={selectAllFiltered}
-          disabled={filteredProducts.length === 0}
+          disabled={pageItems.length === 0}
           className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-50"
         >
-          Select all ({Math.min(filteredProducts.length, MAX_SHARE)})
+          Select page ({Math.min(pageItems.length, MAX_SHARE)})
         </button>
       </div>
 
@@ -507,19 +598,40 @@ export default function AdminInventoryPage() {
         </div>
       )}
 
+      {/* In stock / Out of stock sections */}
+      {!loading && (
+        <div className="flex gap-2 mb-4">
+          {[
+            { id: 'in', label: 'In Stock', count: inStockList.length },
+            { id: 'out', label: 'Out of Stock', count: outOfStockList.length },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              aria-pressed={tab === t.id}
+              className={`flex-1 sm:flex-none px-4 py-2 text-sm font-semibold rounded-lg border ${
+                tab === t.id
+                  ? 'border-brand-magenta text-brand-magenta bg-white'
+                  : 'border-brand-ink/10 text-brand-ink/50'
+              }`}
+            >
+              {t.label} ({t.count})
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <p className="text-brand-ink/50">Loading...</p>
-      ) : grouped.length === 0 ? (
+      ) : tabList.length === 0 ? (
         <p className="text-center text-brand-ink/40 py-10">No products match your filters.</p>
       ) : (
         <div className="space-y-4 pb-24">
-          {grouped.map(({ parent, directProducts, childGroups }) => {
+          {grouped.map(({ parent, directProducts, childGroups, all }) => {
             const isCollapsed = collapsed[parent._id];
-            const parentStock =
-              directProducts.reduce((sum, p) => sum + productStock(p), 0) +
-              childGroups.reduce((sum, g) => sum + g.products.reduce((s, p) => s + productStock(p), 0), 0);
-            const parentProductCount =
-              directProducts.length + childGroups.reduce((sum, g) => sum + g.products.length, 0);
+            const parentStock = all.reduce((sum, p) => sum + productStock(p), 0);
+            const parentProductCount = all.length;
 
             return (
               <div key={parent._id} className="card-soft">
@@ -546,13 +658,14 @@ export default function AdminInventoryPage() {
                     )}
 
                     {childGroups.map(({ category, products: childProducts }) => {
-                      const childStock = childProducts.reduce((s, p) => s + productStock(p), 0);
+                      const childAll = inCategories([category._id]);
+                      const childStock = childAll.reduce((s, p) => s + productStock(p), 0);
                       return (
                         <div key={category._id} className="mb-4">
                           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between mb-2 sm:mb-1">
                             <p className="text-sm font-semibold text-brand-ink/70">{category.name}</p>
                             <p className="text-xs text-brand-ink/40">
-                              {childProducts.length} products &middot; {childStock} units in stock
+                              {childAll.length} products &middot; {childStock} units in stock
                             </p>
                           </div>
                           {renderStockTable(childProducts)}
@@ -564,6 +677,37 @@ export default function AdminInventoryPage() {
               </div>
             );
           })}
+
+          {otherProducts.length > 0 && (
+            <div className="card-soft p-3">
+              <p className="font-display font-bold text-brand-magenta mb-2">Other products</p>
+              {renderStockTable(otherProducts)}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="px-4 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-sm text-brand-ink/60">
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
 
