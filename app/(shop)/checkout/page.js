@@ -114,12 +114,12 @@ export default function CheckoutPage() {
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [discount, setDiscount] = useState(0);
 
-  const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [submitting, setSubmitting] = useState(false);
   const [checkingStock, setCheckingStock] = useState(false);
 
   const [shipping, setShipping] = useState(null);
   const [freeShippingAbove, setFreeShippingAbove] = useState(null);
+  const [piecesToFree, setPiecesToFree] = useState(0);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [deliverable, setDeliverable] = useState(true);
 
@@ -138,11 +138,11 @@ export default function CheckoutPage() {
   const touch = (field) => setTouched((t) => ({ ...t, [field]: true }));
   const err = (field) => (touched[field] ? errors[field] : '');
 
-  // Physical pieces across the cart (fallback weight only).
+  // Physical pieces across the cart (fallback only).
   const totalQty = totalPieces;
 
   // Lines sent to the shipping API. The server looks up each product's / combo's
-  // weight from the database, so only identifiers + quantities are sent.
+  // details from the database, so only identifiers + quantities are sent.
   const shippingItems = useMemo(
     () =>
       items.map((i) => ({
@@ -172,6 +172,7 @@ export default function CheckoutPage() {
       if (res.ok) {
         setShipping(data.shippingCost);
         setFreeShippingAbove(data.freeShippingAbove);
+        setPiecesToFree(data.piecesToFree || 0);
         setDeliverable(data.deliverable !== false);
       } else {
         toast.error(data.error || 'Could not calculate shipping');
@@ -333,91 +334,66 @@ export default function CheckoutPage() {
     };
 
     try {
-      if (paymentMethod === 'razorpay') {
-        // Server recomputes the total (shipping from DB-derived weights
-        // and the delivery state) and stashes the order payload so the
-        // webhook can create the order even if this tab closes early.
-        // `expectedTotal` is only a safety check: on mismatch the server
-        // answers 409 and the Razorpay popup never opens.
-        const orderRes = await fetch('/api/payment/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            items: orderItems,
-            customer: { name: cleanForm.name, phone: cleanForm.phone, email: cleanForm.email },
-            shippingAddress: cleanForm,
-            couponCode: appliedCoupon,
-            expectedTotal: total
-          })
-        });
-        const orderData = await orderRes.json();
-        if (!orderRes.ok) {
-          toast.error(orderData.error || 'Payment gateway error');
-          if (orderRes.status === 409) fetchShipping();
-          setSubmitting(false);
-          return;
-        }
+      // Server recomputes the total and stashes the order payload, so the
+      // order can be created even if this tab closes early.
+      // `expectedTotal` is only a safety check: on mismatch the server
+      // answers 409 and the Razorpay popup never opens.
+      const orderRes = await fetch('/api/payment/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: orderItems,
+          customer: { name: cleanForm.name, phone: cleanForm.phone, email: cleanForm.email },
+          shippingAddress: cleanForm,
+          couponCode: appliedCoupon,
+          expectedTotal: total
+        })
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) {
+        toast.error(orderData.error || 'Payment gateway error');
+        if (orderRes.status === 409) fetchShipping();
+        setSubmitting(false);
+        return;
+      }
 
-        const rzp = new window.Razorpay({
-          key: orderData.keyId,
-          amount: orderData.order.amount,
-          currency: 'INR',
-          name: 'Swaz Styles',
-          order_id: orderData.order.id,
-          prefill: { name: cleanForm.name, contact: cleanForm.phone, email: cleanForm.email },
-          theme: { color: '#6B0D3B' },
-          handler: async function (response) {
-            // Fast path — if this fails or never runs, the webhook creates
-            // the same order server-side. /api/orders is idempotent on
-            // razorpayOrderId, so this is always safe to call.
+      const rzp = new window.Razorpay({
+        key: orderData.keyId,
+        amount: orderData.order.amount,
+        currency: 'INR',
+        name: 'Swaz Styles',
+        order_id: orderData.order.id,
+        prefill: { name: cleanForm.name, contact: cleanForm.phone, email: cleanForm.email },
+        theme: { color: '#6B0D3B' },
+        handler: async function (response) {
+          // Fast path. The server builds the order from its saved copy, so
+          // only the payment proof is sent.
+          const paymentFailedMessage =
+            `Payment received — confirming your order. If it doesn't appear shortly, contact support with payment ID ${response.razorpay_payment_id}.`;
+          try {
             const finalRes = await fetch('/api/orders', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                items: orderItems,
-                customer: { name: cleanForm.name, phone: cleanForm.phone, email: cleanForm.email },
-                shippingAddress: cleanForm,
-                couponCode: appliedCoupon,
-                paymentMethod: 'razorpay',
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature
               })
             });
             const finalData = await finalRes.json();
-            if (finalRes.ok) {
-              clearCart();
-              router.push(`/order-success/${finalData.order._id}`);
-            } else {
-              toast.error(
-                `Payment received — confirming your order. If it doesn't appear shortly, contact support with payment ID ${response.razorpay_payment_id}.`,
-                { duration: 8000 }
-              );
-              clearCart();
-              router.push('/');
-            }
-            setSubmitting(false);
-          },
-          modal: { ondismiss: () => setSubmitting(false) }
-        });
-        rzp.open();
-      } else {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            items: orderItems,
-            customer: { name: cleanForm.name, phone: cleanForm.phone, email: cleanForm.email },
-            shippingAddress: cleanForm,
-            couponCode: appliedCoupon,
-            paymentMethod: 'cod'
-          })
-        });
-        const data = await res.json();
-        if (res.ok) { clearCart(); router.push(`/order-success/${data.order._id}`); }
-        else { toast.error(data.error || 'Could not place order'); }
-        setSubmitting(false);
-      }
+            if (!finalRes.ok) throw new Error(finalData.error);
+            clearCart();
+            router.push(`/order-success/${finalData.order._id}`);
+          } catch {
+            toast.error(paymentFailedMessage, { duration: 8000 });
+            clearCart();
+            router.push('/');
+          }
+          setSubmitting(false);
+        },
+        modal: { ondismiss: () => setSubmitting(false) }
+      });
+      rzp.open();
     } catch {
       toast.error('Something went wrong. Please try again.');
       setSubmitting(false);
@@ -428,15 +404,14 @@ export default function CheckoutPage() {
     submitting || shippingLoading || checkingStock || applyingCoupon ||
     shipping === null || !deliverable || !isFormValid;
 
-  // Only show the "add ₹X more for free shipping" banner when a free-shipping
-  // threshold applies (> 0, already resolved for the chosen state) and the
-  // customer hasn't reached it.
+  // Free-shipping banners: by order value and by number of pieces.
   const amountToFreeShipping =
     freeShippingAbove !== null && freeShippingAbove > 0
       ? freeShippingAbove - discountedSubtotal
       : 0;
-  const showFreeShippingBanner =
-    deliverable && shipping !== null && shipping > 0 && amountToFreeShipping > 0;
+  const canShowBanner = deliverable && shipping !== null && shipping > 0;
+  const showAmountBanner = canShowBanner && amountToFreeShipping > 0;
+  const showPiecesBanner = canShowBanner && piecesToFree > 0;
 
   const applyDisabled = applyingCoupon || !coupon.trim();
 
@@ -448,7 +423,17 @@ export default function CheckoutPage() {
         Checkout
       </h1>
 
-      {showFreeShippingBanner && (
+      {showPiecesBanner && (
+        <div
+          className="text-xs py-2.5 px-4 mb-6"
+          style={{ background: WASH, color: INK_SOFT, borderRadius: '3px' }}
+        >
+          Add <strong style={{ color: PRIMARY }}>{piecesToFree} more {piecesToFree === 1 ? 'piece' : 'pieces'}</strong> to get{' '}
+          <strong style={{ color: PRIMARY }}>free shipping</strong>
+        </div>
+      )}
+
+      {showAmountBanner && (
         <div
           className="text-xs py-2.5 px-4 mb-6"
           style={{ background: WASH, color: INK_SOFT, borderRadius: '3px' }}
@@ -672,8 +657,8 @@ export default function CheckoutPage() {
             <label className="flex items-center gap-3 text-sm cursor-pointer" style={{ color: INK }}>
               <input
                 type="radio"
-                checked={paymentMethod === 'razorpay'}
-                onChange={() => setPaymentMethod('razorpay')}
+                checked
+                readOnly
                 className="w-4 h-4"
                 style={{ accentColor: PRIMARY }}
               />

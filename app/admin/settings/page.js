@@ -12,6 +12,21 @@ const LIVE_DAYS = [
   ['tomorrow', 'Tomorrow (upcoming)']
 ];
 
+const PIECE_FIELDS = [
+  ['basePieceCharge', 'First piece (₹)'],
+  ['extraPieceCharge', 'Each extra piece (₹)'],
+  ['freeShippingPieces', 'Free from (pieces)']
+];
+
+const RULE_FIELDS = [
+  'pricePerKg',
+  'defaultShippingCharge',
+  'freeShippingAbove',
+  'basePieceCharge',
+  'extraPieceCharge',
+  'freeShippingPieces'
+];
+
 export default function AdminSettingsPage() {
   const [form, setForm] = useState(null);
   const [stateToAdd, setStateToAdd] = useState('');
@@ -59,12 +74,10 @@ export default function AdminSettingsPage() {
       toast.error(`${stateToAdd} already has a rule`);
       return;
     }
+    const emptyFields = Object.fromEntries(RULE_FIELDS.map((f) => [f, null]));
     setForm((f) => ({
       ...f,
-      stateShipping: [
-        ...f.stateShipping,
-        { state: stateToAdd, enabled: true, pricePerKg: null, defaultShippingCharge: null, freeShippingAbove: null }
-      ]
+      stateShipping: [...f.stateShipping, { state: stateToAdd, enabled: true, ...emptyFields }]
     }));
     setStateToAdd('');
   }
@@ -95,7 +108,7 @@ export default function AdminSettingsPage() {
   const availableStates = INDIAN_STATES.filter((s) => !form.stateShipping.some((r) => r.state === s));
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-5xl">
       <h1 className="font-display text-2xl font-bold text-brand-magenta mb-5">Store Settings</h1>
       <form onSubmit={submit} className="card-soft p-5 space-y-3">
         <div>
@@ -151,9 +164,29 @@ export default function AdminSettingsPage() {
         <div className="pt-4 border-t">
           <h2 className="font-semibold text-sm">Default shipping (all states)</h2>
           <p className="text-xs text-brand-ink/50">
-            Applies to every state that doesn&apos;t have its own rule below. Total weight = pieces in cart × weight per piece.
+            Applies to every state that doesn&apos;t have its own rule below.
           </p>
         </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          {PIECE_FIELDS.map(([field, label]) => (
+            <div key={field}>
+              <label className="text-sm font-medium">{label}</label>
+              <input
+                type="number"
+                min="0"
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                value={form[field] ?? 0}
+                onChange={(e) => setForm({ ...form, [field]: Number(e.target.value) })}
+              />
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-brand-ink/50 -mt-1">
+          If First piece is above 0, piece pricing replaces the weight and flat pricing below.
+          e.g. ₹50 + ₹20 means a 3-piece order costs ₹90.
+        </p>
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="text-sm font-medium">Weight per Piece (grams)</label>
@@ -174,9 +207,6 @@ export default function AdminSettingsPage() {
             />
           </div>
         </div>
-        <p className="text-xs text-brand-ink/50 -mt-1">
-          e.g. 250g per piece and ₹60/kg means a 3-piece order (750g) rounds up to 1kg → ₹60 shipping.
-        </p>
 
         <div>
           <label className="text-sm font-medium">Default Shipping Charge (₹)</label>
@@ -187,14 +217,14 @@ export default function AdminSettingsPage() {
             onChange={(e) => setForm({ ...form, defaultShippingCharge: Number(e.target.value) })}
           />
           <p className="text-xs text-brand-ink/50 mt-1">
-            Used instead of the weight calculation if Weight per Piece or Price per Kg is 0.
+            Used only when neither piece pricing nor weight pricing is set.
           </p>
         </div>
 
         <div>
           <label className="text-sm font-medium">Free Shipping Above (₹)</label>
           <input type="number" className="w-full border rounded-lg px-3 py-2 text-sm mt-1" value={form.freeShippingAbove ?? 0} onChange={(e) => setForm({ ...form, freeShippingAbove: Number(e.target.value) })} />
-          <p className="text-xs text-brand-ink/50 mt-1">0 disables free shipping.</p>
+          <p className="text-xs text-brand-ink/50 mt-1">0 disables free shipping by order value.</p>
         </div>
 
         {/* ───────── State-wise shipping ───────── */}
@@ -233,6 +263,9 @@ export default function AdminSettingsPage() {
                     <th className="py-2 px-2 font-medium">₹ / kg</th>
                     <th className="py-2 px-2 font-medium">Flat ₹</th>
                     <th className="py-2 px-2 font-medium">Free above ₹</th>
+                    <th className="py-2 px-2 font-medium">First pc ₹</th>
+                    <th className="py-2 px-2 font-medium">Extra pc ₹</th>
+                    <th className="py-2 px-2 font-medium">Free from pcs</th>
                     <th className="py-2 pl-2" />
                   </tr>
                 </thead>
@@ -247,14 +280,14 @@ export default function AdminSettingsPage() {
                           onChange={(e) => updateRule(idx, { enabled: e.target.checked })}
                         />
                       </td>
-                      {['pricePerKg', 'defaultShippingCharge', 'freeShippingAbove'].map((field) => (
+                      {RULE_FIELDS.map((field) => (
                         <td key={field} className="py-2 px-2">
                           <input
                             type="number"
                             min="0"
                             placeholder="default"
                             disabled={r.enabled === false}
-                            className="w-24 border rounded-lg px-2 py-1 text-sm disabled:bg-neutral-50"
+                            className="w-20 border rounded-lg px-2 py-1 text-sm disabled:bg-neutral-50"
                             value={r[field] ?? ''}
                             onChange={(e) => updateRule(idx, { [field]: numOrNull(e.target.value) })}
                           />

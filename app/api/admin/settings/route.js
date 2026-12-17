@@ -26,7 +26,10 @@ function sanitizeStateShipping(list) {
       enabled: r.enabled !== false,
       pricePerKg: numOrNull(r.pricePerKg),
       defaultShippingCharge: numOrNull(r.defaultShippingCharge),
-      freeShippingAbove: numOrNull(r.freeShippingAbove)
+      freeShippingAbove: numOrNull(r.freeShippingAbove),
+      basePieceCharge: numOrNull(r.basePieceCharge),
+      extraPieceCharge: numOrNull(r.extraPieceCharge),
+      freeShippingPieces: numOrNull(r.freeShippingPieces)
     });
   }
   return [...map.values()];
@@ -68,8 +71,8 @@ export const PUT = requireAdmin(async (req) => {
 //   subtotal — cart subtotal in ₹ (after discount), for the free-shipping threshold.
 //   totalQty — total physical pieces in the cart (used only when `items` is not sent).
 //   state    — customer's delivery state: state-wise rates / blocking / per-product free shipping.
-//   items    — cart lines; weight is computed server-side from product/combo weights.
-//              Products with free shipping (for this state) are left out of the weight.
+//   items    — cart lines; pieces and weight are computed server-side.
+//              Products with free shipping (for this state) are left out.
 export async function POST(req) {
   try {
     const { subtotal, totalQty, state, items } = await req.json();

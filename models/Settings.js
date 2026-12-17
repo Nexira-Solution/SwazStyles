@@ -7,7 +7,10 @@ const StateShippingSchema = new mongoose.Schema(
     enabled: { type: Boolean, default: true }, // false = we don't deliver here
     pricePerKg: { type: Number, default: null },
     defaultShippingCharge: { type: Number, default: null },
-    freeShippingAbove: { type: Number, default: null }
+    freeShippingAbove: { type: Number, default: null },
+    basePieceCharge: { type: Number, default: null },
+    extraPieceCharge: { type: Number, default: null },
+    freeShippingPieces: { type: Number, default: null }
   },
   { _id: false }
 );
@@ -39,7 +42,7 @@ const SettingsSchema = new mongoose.Schema(
     instagram: { type: String },
     address: { type: String },
 
-    // Weight-based shipping. See lib/shipping.js, the only place this is calculated.
+    // Shipping. See lib/shipping.js, the only place this is calculated.
     // `shippingFee` is legacy and no longer read by the shipping calculator.
     shippingFee: { type: Number, default: 0 },
     weightPerPiece: { type: Number, default: 0 }, // grams, per single piece
@@ -50,6 +53,11 @@ const SettingsSchema = new mongoose.Schema(
 
     // Subtotal (₹) at or above which shipping is free. 0 = disabled.
     freeShippingAbove: { type: Number, default: 0 },
+
+    // Piece-based shipping. basePieceCharge 0 = not used.
+    basePieceCharge: { type: Number, default: 0 },
+    extraPieceCharge: { type: Number, default: 0 },
+    freeShippingPieces: { type: Number, default: 0 }, // 0 = disabled
 
     // State-wise overrides plus a per-state "deliverable" switch.
     stateShipping: { type: [StateShippingSchema], default: [] },

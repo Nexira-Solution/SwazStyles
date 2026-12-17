@@ -1,3 +1,5 @@
+// app/api/orders/route.js  (FULL FILE)
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import Order from '@/models/Order';
@@ -8,18 +10,58 @@ import { OrderError } from '@/lib/orderCalc';
 
 const MAX_LIMIT = 5000;
 
+function isValidSignature(orderId, paymentId, signature) {
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (!secret) return false;
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(`${orderId}|${paymentId}`)
+    .digest('hex');
+  return expected === signature;
+}
+
+// Online payments only. The cart, customer, address and coupon come from the
+// PendingOrder saved when the Razorpay order was created, never from the browser.
 export async function POST(req) {
   try {
     await dbConnect();
     const body = await req.json();
+    const razorpayOrderId = String(body?.razorpayOrderId || '');
+    const razorpayPaymentId = String(body?.razorpayPaymentId || '');
+    const razorpaySignature = String(body?.razorpaySignature || '');
 
-    const { order, created } = await createOrderIdempotent(body);
-
-    // Clean up the pending record either way — if the webhook already
-    // consumed it, this is a harmless no-op.
-    if (body.razorpayOrderId) {
-      await PendingOrder.deleteOne({ razorpayOrderId: body.razorpayOrderId });
+    if (
+      !razorpayOrderId ||
+      !razorpayPaymentId ||
+      !isValidSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature)
+    ) {
+      return NextResponse.json({ error: 'Payment verification failed' }, { status: 400 });
     }
+
+    const pending = await PendingOrder.findOne({ razorpayOrderId }).lean();
+
+    if (!pending) {
+      // The webhook may already have created the order.
+      const existing = await Order.findOne({ razorpayOrderId });
+      if (existing) return NextResponse.json({ order: existing }, { status: 200 });
+      return NextResponse.json(
+        { error: 'Order details not found. Contact support with your payment ID.' },
+        { status: 400 }
+      );
+    }
+
+    const { order, created } = await createOrderIdempotent({
+      items: pending.items,
+      customer: pending.customer,
+      shippingAddress: pending.shippingAddress,
+      couponCode: pending.couponCode,
+      paymentMethod: 'razorpay',
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature
+    });
+
+    await PendingOrder.deleteOne({ razorpayOrderId });
 
     return NextResponse.json({ order }, { status: created ? 201 : 200 });
   } catch (err) {
