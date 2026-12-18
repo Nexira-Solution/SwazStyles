@@ -23,10 +23,15 @@ const body = Poppins({
 });
 
 const SITE_NAME = 'Swaz Styles';
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.swazstyles.com';
-const DEFAULT_TITLE = 'Swaz Styles - Women Kurtis, Nighties & Innerwear Online';
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.swazstyles.com').replace(/\/$/, '');
+
+// Title: keep under ~60 characters so Google doesn't truncate it
+const DEFAULT_TITLE = 'Buy Kurtis for Women Online in India | Swaz Styles';
+
+// Description: keep under ~155 characters
 const DEFAULT_DESCRIPTION =
-  'Shop authentic women kurtis, nighties, innerwear and trending collections online from Swaz Styles. Comfortable fits, quality fabrics and great prices with delivery across India.';
+  "Shop women's kurtis online at Swaz Styles. Explore cotton, designer & daily wear kurtis in comfortable fits and quality fabrics with delivery across India.";
+
 // Place a 1200x630 image at /public/og-image.jpg
 const DEFAULT_OG_IMAGE = '/og-image.jpg';
 
@@ -61,13 +66,14 @@ export async function generateMetadata() {
     description,
     applicationName: SITE_NAME,
     keywords: [
-      'women kurtis online',
       'kurtis for women',
+      'women kurtis online',
+      'buy kurtis online India',
       'cotton kurtis',
-      'nighties online',
-      'night wear for women',
-      'innerwear online',
-      'ladies innerwear',
+      'designer kurtis',
+      'daily wear kurtis',
+      'ladies kurtis',
+      'latest kurti designs',
       'Swaz Styles',
       'women fashion India',
     ],
@@ -77,6 +83,7 @@ export async function generateMetadata() {
     category: 'fashion',
     alternates: {
       canonical: '/',
+      languages: { 'en-IN': '/' },
     },
     robots: {
       index: true,
@@ -101,7 +108,7 @@ export async function generateMetadata() {
           url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME} - Women Kurtis, Nighties & More`,
+          alt: `${SITE_NAME} - Women Kurtis Online`,
         },
       ],
     },
@@ -142,9 +149,23 @@ const jsonLd = {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/logo.png`,
+      },
+      description: DEFAULT_DESCRIPTION,
+      areaServed: 'IN',
       // Add your social profile URLs here, e.g. Instagram, Facebook
       sameAs: [],
+      // Uncomment and fill in to show contact details in Google results
+      // contactPoint: {
+      //   '@type': 'ContactPoint',
+      //   contactType: 'customer service',
+      //   telephone: '+91-XXXXXXXXXX',
+      //   email: 'support@swazstyles.com',
+      //   areaServed: 'IN',
+      //   availableLanguage: ['English', 'Tamil', 'Hindi'],
+      // },
     },
     {
       '@type': 'WebSite',
@@ -153,6 +174,12 @@ const jsonLd = {
       name: SITE_NAME,
       inLanguage: 'en-IN',
       publisher: { '@id': `${SITE_URL}/#organization` },
+      // Enable only if you have a search page at /search?q=
+      // potentialAction: {
+      //   '@type': 'SearchAction',
+      //   target: `${SITE_URL}/search?q={search_term_string}`,
+      //   'query-input': 'required name=search_term_string',
+      // },
     },
   ],
 };
