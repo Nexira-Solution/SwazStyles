@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Tag, Truck } from 'lucide-react';
+import { Tag, Truck, Sparkles } from 'lucide-react';
+import { MARQUEE_DEFAULTS } from '@/lib/marquee';
 
 // Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
 // Keep these tokens in sync with Navbar if you tweak the palette.
@@ -14,9 +15,13 @@ const ACCENT = '#D4AF37';                   // gold icons / coupon code underlin
 // so the marquee reads as part of the same brand rather than generic UI text.
 const FONT = "Georgia, 'Times New Roman', serif";
 
+// Replaces {placeholders} in a template with values. Unknown ones are left as typed.
+const fill = (tpl, vars) =>
+  String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
 export default function CouponMarquee() {
   const [coupons, setCoupons] = useState([]);
-  const [freeShippingAbove, setFreeShippingAbove] = useState(null);
+  const [settings, setSettings] = useState(null);
 
   useEffect(() => {
     fetch('/api/coupons?active=true')
@@ -26,17 +31,41 @@ export default function CouponMarquee() {
 
     fetch('/api/admin/settings')
       .then((r) => r.json())
-      .then((d) => setFreeShippingAbove(d.settings?.freeShippingAbove ?? null))
+      .then((d) => setSettings(d.settings || {}))
       .catch(() => {});
   }, []);
 
-  const freeShippingItem =
-    freeShippingAbove != null ? { type: 'freeshipping', minOrderValue: freeShippingAbove } : null;
+  const m = { ...MARQUEE_DEFAULTS, ...(settings?.marquee || {}) };
+  if (!m.enabled) return null;
 
-  const allItems = freeShippingItem ? [...coupons, freeShippingItem] : coupons;
+  const freeAbove = Number(settings?.freeShippingAbove) || 0;
+
+  const allItems = [
+    ...(m.showCoupons ? coupons.map((c) => ({ ...c, kind: 'coupon' })) : []),
+    ...(m.showFreeShipping && freeAbove > 0 && m.freeShippingText
+      ? [{ kind: 'freeshipping', text: fill(m.freeShippingText, { amount: freeAbove }) }]
+      : []),
+    ...(m.customMessages || []).filter(Boolean).map((text) => ({ kind: 'custom', text }))
+  ];
   if (!allItems.length) return null;
 
   const items = [...allItems, ...allItems];
+
+  // Renders the coupon template, styling {code} as the gold underlined code.
+  function renderCoupon(c) {
+    const discount = c.type === 'percent' ? `${c.value}%` : `₹${c.value}`;
+    const parts = fill(m.couponText, { discount, min: c.minOrderValue }).split('{code}');
+    return parts.map((part, idx) => (
+      <span key={idx}>
+        {part}
+        {idx < parts.length - 1 && (
+          <span className="italic px-1.5" style={{ color: ACCENT, borderBottom: `1px solid ${ACCENT}` }}>
+            {c.code}
+          </span>
+        )}
+      </span>
+    ));
+  }
 
   return (
     <div className="relative overflow-hidden py-2" style={{ background: BG }}>
@@ -59,25 +88,28 @@ export default function CouponMarquee() {
           >
             {i > 0 && <span className="mr-4" style={{ color: ACCENT }}>—</span>}
 
-            {c.type === 'freeshipping' ? (
+            {c.kind === 'freeshipping' && (
               <>
                 <Truck size={12} strokeWidth={1.25} className="shrink-0" style={{ color: ACCENT }} />
-                Free shipping on orders above ₹{c.minOrderValue}
+                {c.text}
               </>
-            ) : (
+            )}
+
+            {c.kind === 'custom' && (
+              <>
+                <Sparkles size={12} strokeWidth={1.25} className="shrink-0" style={{ color: ACCENT }} />
+                {c.text}
+              </>
+            )}
+
+            {c.kind === 'coupon' && (
               <>
                 <Tag size={12} strokeWidth={1.25} className="shrink-0" style={{ color: ACCENT }} />
-                Use{' '}
-                <span
-                  className="italic px-1.5"
-                  style={{ color: ACCENT, borderBottom: `1px solid ${ACCENT}` }}
-                >
-                  {c.code}
-                </span>
-                {' '}for{' '}
-                {c.type === 'percent' ? `${c.value}% off` : `₹${c.value} off`}
-                {c.minOrderValue > 0 && (
-                  <span style={{ color: TEXT_FAINT }}> on orders above ₹{c.minOrderValue}</span>
+                {renderCoupon(c)}
+                {c.minOrderValue > 0 && m.couponMinText && (
+                  <span style={{ color: TEXT_FAINT }}>
+                    {' '}{fill(m.couponMinText, { min: c.minOrderValue })}
+                  </span>
                 )}
               </>
             )}

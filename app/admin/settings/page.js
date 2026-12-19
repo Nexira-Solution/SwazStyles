@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Trash2, Plus } from 'lucide-react';
 import { INDIAN_STATES } from '@/lib/indianStates';
 import { getYouTubeId } from '@/lib/youtube';
+import { MARQUEE_DEFAULTS, MARQUEE_MAX_CUSTOM } from '@/lib/marquee';
 
 const LIVE_DAYS = [
   ['yesterday', 'Yesterday (replay)'],
@@ -38,6 +39,11 @@ export default function AdminSettingsPage() {
         setForm({
           ...d.settings,
           stateShipping: d.settings.stateShipping || [],
+          marquee: {
+            ...MARQUEE_DEFAULTS,
+            ...(d.settings.marquee || {}),
+            customMessages: d.settings.marquee?.customMessages || []
+          },
           liveStreams: {
             yesterday: { title: '', url: '', ...d.settings.liveStreams?.yesterday },
             today: { title: '', url: '', ...d.settings.liveStreams?.today },
@@ -100,6 +106,35 @@ export default function AdminSettingsPage() {
     }));
   }
 
+  function updateMarquee(patch) {
+    setForm((f) => ({ ...f, marquee: { ...f.marquee, ...patch } }));
+  }
+
+  function updateCustomMsg(idx, value) {
+    setForm((f) => ({
+      ...f,
+      marquee: {
+        ...f.marquee,
+        customMessages: f.marquee.customMessages.map((m, i) => (i === idx ? value : m))
+      }
+    }));
+  }
+
+  function addCustomMsg() {
+    setForm((f) =>
+      f.marquee.customMessages.length >= MARQUEE_MAX_CUSTOM
+        ? f
+        : { ...f, marquee: { ...f.marquee, customMessages: [...f.marquee.customMessages, ''] } }
+    );
+  }
+
+  function removeCustomMsg(idx) {
+    setForm((f) => ({
+      ...f,
+      marquee: { ...f.marquee, customMessages: f.marquee.customMessages.filter((_, i) => i !== idx) }
+    }));
+  }
+
   // Empty input = null = "use the global value"
   const numOrNull = (v) => (v === '' ? null : Number(v));
 
@@ -159,6 +194,89 @@ export default function AdminSettingsPage() {
             })}
           </div>
         </div> */}
+
+        {/* ───────── Top marquee ───────── */}
+        <div className="pt-4 border-t">
+          <h2 className="font-semibold text-sm">Top Marquee Bar</h2>
+          <p className="text-xs text-brand-ink/50 mb-3">
+            Placeholders: <code>{'{code}'}</code> coupon code, <code>{'{discount}'}</code> e.g. 10% or ₹100,{' '}
+            <code>{'{min}'}</code> minimum order, <code>{'{amount}'}</code> free-shipping amount.
+          </p>
+
+          <div className="flex flex-wrap gap-4 mb-3 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={form.marquee.enabled} onChange={(e) => updateMarquee({ enabled: e.target.checked })} />
+              Show marquee bar
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={form.marquee.showCoupons} onChange={(e) => updateMarquee({ showCoupons: e.target.checked })} />
+              Show coupons
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={form.marquee.showFreeShipping} onChange={(e) => updateMarquee({ showFreeShipping: e.target.checked })} />
+              Show free shipping
+            </label>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="text-sm font-medium">Coupon text</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="Use {code} for {discount} off"
+                value={form.marquee.couponText}
+                onChange={(e) => updateMarquee({ couponText: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Coupon minimum-order text</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="on orders above ₹{min}"
+                value={form.marquee.couponMinText}
+                onChange={(e) => updateMarquee({ couponMinText: e.target.value })}
+              />
+              <p className="text-xs text-brand-ink/50 mt-1">Only shown for coupons that have a minimum order. Leave blank to hide.</p>
+            </div>
+            <div>
+              <label className="text-sm font-medium">Free shipping text</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="Free shipping on orders above ₹{amount}"
+                value={form.marquee.freeShippingText}
+                onChange={(e) => updateMarquee({ freeShippingText: e.target.value })}
+              />
+              <p className="text-xs text-brand-ink/50 mt-1">Hidden automatically when &quot;Free Shipping Above&quot; is 0.</p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">Custom messages</label>
+              <div className="space-y-2 mt-1">
+                {form.marquee.customMessages.map((m, i) => (
+                  <div key={i} className="flex gap-2">
+                    <input
+                      className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                      placeholder="e.g. New Saree Collection Live Tonight 8 PM"
+                      value={m}
+                      onChange={(e) => updateCustomMsg(i, e.target.value)}
+                    />
+                    <button type="button" onClick={() => removeCustomMsg(i)} className="text-brand-magenta" title="Remove">
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={addCustomMsg}
+                disabled={form.marquee.customMessages.length >= MARQUEE_MAX_CUSTOM}
+                className="btn-primary text-sm flex items-center gap-1 mt-2 disabled:opacity-50"
+              >
+                <Plus size={14} /> Add message
+              </button>
+            </div>
+          </div>
+        </div>
 
         {/* ───────── Global shipping ───────── */}
         <div className="pt-4 border-t">

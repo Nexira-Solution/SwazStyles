@@ -33,6 +33,20 @@ const LiveStreamsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Text + switches for the top coupon marquee bar. Placeholders: see lib/marquee.js
+const MarqueeSchema = new mongoose.Schema(
+  {
+    enabled: { type: Boolean, default: true },
+    showCoupons: { type: Boolean, default: true },
+    showFreeShipping: { type: Boolean, default: true },
+    freeShippingText: { type: String, default: 'Free shipping on orders above ₹{amount}' },
+    couponText: { type: String, default: 'Use {code} for {discount} off' },
+    couponMinText: { type: String, default: 'on orders above ₹{min}' },
+    customMessages: { type: [String], default: [] }
+  },
+  { _id: false }
+);
+
 const SettingsSchema = new mongoose.Schema(
   {
     key: { type: String, required: true, unique: true },
@@ -64,6 +78,9 @@ const SettingsSchema = new mongoose.Schema(
 
     // YouTube live links shown on the homepage.
     liveStreams: { type: LiveStreamsSchema, default: () => ({}) },
+
+    // Text + switches for the top coupon marquee bar.
+    marquee: { type: MarqueeSchema, default: () => ({}) },
 
     seoTitle: { type: String },
     seoDescription: { type: String }

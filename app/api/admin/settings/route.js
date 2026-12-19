@@ -9,6 +9,7 @@ import { requireAdmin } from '@/lib/apiAuth';
 import { calculateShipping } from '@/lib/shipping';
 import { computeCartWeight } from '@/lib/cartWeight';
 import { getYouTubeId } from '@/lib/youtube';
+import { MARQUEE_DEFAULTS, MARQUEE_MAX_LEN, MARQUEE_MAX_CUSTOM } from '@/lib/marquee';
 
 const numOrNull = (v) =>
   v === '' || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
@@ -49,6 +50,24 @@ function sanitizeLiveStreams(ls) {
   return out;
 }
 
+// Cleans the marquee settings: trims, caps length, falls back to defaults
+// for blank main templates, drops empty custom messages.
+function sanitizeMarquee(m) {
+  const d = MARQUEE_DEFAULTS;
+  const clean = (v) => String(v ?? '').trim().slice(0, MARQUEE_MAX_LEN);
+  return {
+    enabled: m?.enabled !== false,
+    showCoupons: m?.showCoupons !== false,
+    showFreeShipping: m?.showFreeShipping !== false,
+    freeShippingText: clean(m?.freeShippingText) || d.freeShippingText,
+    couponText: clean(m?.couponText) || d.couponText,
+    couponMinText: clean(m?.couponMinText), // blank is allowed = hide the "min order" part
+    customMessages: Array.isArray(m?.customMessages)
+      ? m.customMessages.map(clean).filter(Boolean).slice(0, MARQUEE_MAX_CUSTOM)
+      : []
+  };
+}
+
 export async function GET() {
   await dbConnect();
   let settings = await Settings.findOne({ key: 'global' });
@@ -61,6 +80,7 @@ export const PUT = requireAdmin(async (req) => {
   const body = await req.json();
   if ('stateShipping' in body) body.stateShipping = sanitizeStateShipping(body.stateShipping);
   if ('liveStreams' in body) body.liveStreams = sanitizeLiveStreams(body.liveStreams);
+  if ('marquee' in body) body.marquee = sanitizeMarquee(body.marquee);
   const settings = await Settings.findOneAndUpdate({ key: 'global' }, body, { new: true, upsert: true });
   revalidatePath('/'); // homepage uses ISR (600s), so refresh it right away
   return NextResponse.json({ settings });
