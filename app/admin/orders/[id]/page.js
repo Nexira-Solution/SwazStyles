@@ -53,7 +53,7 @@ export default function AdminOrderDetailPage() {
   useEffect(() => { load(); }, [id]);
 
   useEffect(() => {
-    fetch('/api/products?limit=200')
+    fetch('/api/admin/order-products')
       .then(async (r) => (r.ok ? r.json() : { products: [] }))
       .then((d) => setProducts(d.products || []))
       .catch((err) => console.error('Failed to load products', err));

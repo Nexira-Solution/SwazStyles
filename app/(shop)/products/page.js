@@ -27,6 +27,16 @@ const bySize = (a, b) => {
   return a.localeCompare(b);
 };
 
+// Use the first colour that has an image, not just the first colour.
+// Empty image entries are removed so the card never gets a blank URL.
+function withImageVariant(product) {
+  const variants = (product.variants || []).map((v) =>
+    Array.isArray(v.images) ? { ...v, images: v.images.filter(Boolean) } : v
+  );
+  const variant = variants.find((v) => v.images?.length || v.image) || variants[0];
+  return { ...product, variants: variant ? [variant] : [] };
+}
+
 // All sizes that exist on active products. Cached for 10 minutes.
 // Also used to validate ?size= so random values can't create cache entries.
 const getSizes = unstable_cache(
@@ -59,8 +69,8 @@ const getProducts = unstable_cache(
 
     const [products, total] = await Promise.all([
       Product.find(query)
-        // Only what the card needs, and only the first variant
-        .select({ slug: 1, name: 1, basePrice: 1, variants: { $slice: 1 } })
+        // All variants are loaded so we can pick one with an image
+        .select({ slug: 1, name: 1, basePrice: 1, variants: 1 })
         .sort(sortStage)
         .skip((page - 1) * PAGE_SIZE)
         .limit(PAGE_SIZE)
@@ -70,11 +80,11 @@ const getProducts = unstable_cache(
 
     return {
       // JSON round-trip strips ObjectIds so the data can go to client components
-      cards: JSON.parse(JSON.stringify(products)).map(toCardProduct),
+      cards: JSON.parse(JSON.stringify(products)).map((p) => toCardProduct(withImageVariant(p))),
       total,
     };
   },
-  ['products-list'],
+  ['products-list-v2'],
   { revalidate: 600, tags: ['products'] }
 );
 
@@ -88,7 +98,9 @@ export default async function ProductsPage({ searchParams }) {
   let sizes = [];
   try {
     sizes = await getSizes();
-  } catch {}
+  } catch (err) {
+    console.error('Failed to load sizes:', err);
+  }
 
   // Only accept known sort/size values and sane page numbers (keeps the cache small)
   const sort = SORT_MAP[sp?.sort] ? sp.sort : DEFAULT_SORT;
@@ -99,7 +111,9 @@ export default async function ProductsPage({ searchParams }) {
   let total = 0;
   try {
     ({ cards, total } = await getProducts(sort, size, page));
-  } catch {}
+  } catch (err) {
+    console.error('Failed to load products:', err);
+  }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageHref = (n) => {
