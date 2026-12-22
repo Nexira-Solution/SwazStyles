@@ -9,9 +9,26 @@ export const dynamic = 'force-dynamic';
 
 const LOW_STOCK_MAX = 5;
 
-const EMPTY = { sales: 0, orders: 0 };
-const pick = (rows) => (rows && rows[0] ? { sales: rows[0].sales, orders: rows[0].orders } : EMPTY);
-const totals = { $group: { _id: null, sales: { $sum: '$total' }, orders: { $sum: 1 } } };
+const EMPTY = { sales: 0, orders: 0, pieces: 0 };
+const pick = (rows) =>
+  rows && rows[0]
+    ? { sales: rows[0].sales, orders: rows[0].orders, pieces: rows[0].pieces }
+    : EMPTY;
+
+// Pieces in one order: each line's qty, times the pack size for color packs.
+// Inner $sum adds the lines within one order, outer $sum adds across orders.
+const PIECES = {
+  $sum: {
+    $sum: {
+      $map: {
+        input: { $ifNull: ['$items', []] },
+        as: 'i',
+        in: { $multiply: [{ $ifNull: ['$$i.qty', 0] }, { $ifNull: ['$$i.packDetails.packSize', 1] }] }
+      }
+    }
+  }
+};
+const totals = { $group: { _id: null, sales: { $sum: '$total' }, orders: { $sum: 1 }, pieces: PIECES } };
 
 export const GET = requireAdmin(async () => {
   await dbConnect();
@@ -37,7 +54,8 @@ export const GET = requireAdmin(async () => {
               $group: {
                 _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: TZ } },
                 sales: { $sum: '$total' },
-                orders: { $sum: 1 }
+                orders: { $sum: 1 },
+                pieces: PIECES
               }
             }
           ]
@@ -105,7 +123,12 @@ export const GET = requireAdmin(async () => {
   for (let i = 13; i >= 0; i--) {
     const key = istDateKey(new Date(today.getTime() - i * DAY_MS));
     const d = byDay[key];
-    trend.push({ date: key.slice(5), sales: d ? d.sales : 0, orders: d ? d.orders : 0 });
+    trend.push({
+      date: key.slice(5),
+      sales: d ? d.sales : 0,
+      orders: d ? d.orders : 0,
+      pieces: d ? d.pieces : 0
+    });
   }
 
   return NextResponse.json({

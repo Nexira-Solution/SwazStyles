@@ -43,6 +43,8 @@ function Panel({ title, icon: Icon, children }) {
   );
 }
 
+const salesSub = (period) => `${period?.pieces ?? 0} pieces · ${period?.orders ?? 0} orders`;
+
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -109,19 +111,19 @@ export default function AdminDashboard() {
           icon={IndianRupee}
           label="Today's sales"
           value={formatINR(data.today?.sales ?? 0)}
-          sub={`${data.today?.orders ?? 0} orders`}
+          sub={salesSub(data.today)}
         />
         <StatCell
           icon={IndianRupee}
           label="Weekly sales"
           value={formatINR(data.week?.sales ?? 0)}
-          sub={`${data.week?.orders ?? 0} orders`}
+          sub={salesSub(data.week)}
         />
         <StatCell
           icon={IndianRupee}
           label="Monthly sales"
           value={formatINR(data.month?.sales ?? 0)}
-          sub={`${data.month?.orders ?? 0} orders`}
+          sub={salesSub(data.month)}
         />
         <StatCell
           icon={ShoppingCart}
@@ -151,7 +153,7 @@ export default function AdminDashboard() {
                   tick={{ fill: INK_SOFT }}
                 />
                 <Tooltip
-                  formatter={(v) => formatINR(v)}
+                  formatter={(v, _name, item) => [`${formatINR(v)} · ${item.payload.pieces} pieces`, 'sales']}
                   contentStyle={{
                     background: PAPER,
                     border: `1px solid ${LINE}`,
