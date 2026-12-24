@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 // Design tokens — same burgundy / pink / gold system as the rest of the storefront.
 // Palette: #6B0D3B #E60062 #C9A0DC #FDE7EF #FFF9F4 #D4AF37 #2E1A27 #6C6C6C
 const INK = '#2E1A27';
@@ -9,6 +11,69 @@ const LINE = '#F0D3DF';         // slightly deeper pink so borders stay visible 
 const BACKGROUND = '#FFF9F4';
 const WASH = '#FDE7EF';         // image placeholder fill (light pink tint)
 const DISABLED = '#B8A5AF';     // text on sold-out options (muted plum-grey)
+
+// Colour options shown as photo thumbnails (the first image of each variant).
+// Falls back to the colour hex when a variant has no photo.
+function ImageSelector({ label, variants, activeVariant, onChange }) {
+  return (
+    <div>
+      <p className="text-sm mb-2.5" style={{ color: INK_SOFT }}>
+        {label}{' '}
+        <span className="font-medium" style={{ color: INK }}>{activeVariant?.color}</span>
+      </p>
+
+      <div className="flex gap-3 flex-wrap">
+        {variants.map((v, i) => {
+          const isActive = activeVariant?._id === v._id;
+          const image = v.images?.[0];
+          const name = v.color?.trim() || `Option ${i + 1}`;
+          // Sold-out colours stay clickable so shoppers can still view the photos
+          const soldOut = !!v.sizes?.length && v.sizes.every((s) => s.stock <= 0);
+
+          return (
+            <button
+              key={v._id}
+              type="button"
+              onClick={() => onChange(v)}
+              title={soldOut ? `${name} (sold out)` : name}
+              aria-label={soldOut ? `${name}, sold out` : name}
+              aria-pressed={isActive}
+              className="relative w-14 h-[70px] sm:w-16 sm:h-20 shrink-0 overflow-hidden transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              style={{
+                borderRadius: '4px',
+                background: image ? WASH : v.colorHex || WASH,
+                outlineColor: PRIMARY,
+                boxShadow: isActive
+                  ? `0 0 0 2px ${BACKGROUND}, 0 0 0 4px ${PRIMARY}`
+                  : `0 0 0 1px ${LINE}`,
+              }}
+            >
+              {image && (
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  quality={50}
+                  className="object-cover"
+                  style={{ opacity: soldOut ? 0.45 : 1 }}
+                />
+              )}
+              {soldOut && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 py-0.5 text-[10px] font-medium"
+                  style={{ background: 'rgba(255,249,244,0.92)', color: INK }}
+                >
+                  Sold out
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function AddonSelector({ label, options, activeId, onChange, formatINR }) {
   if (!options?.length) return null;
@@ -114,7 +179,7 @@ export default function ColorSizeSelector({
   const priceOfSize = (s) => (Number(s?.price) > 0 ? Number(s.price) : variantPrice);
   const showSizePrices = !!activeVariant?.sizes?.some((s) => priceOfSize(s) !== variantPrice);
 
-  const hasColors = variants?.some((v) => v.color && v.color.trim());
+  const hasColors = variants?.length > 1 || variants?.some((v) => v.color && v.color.trim());
   const hasSizeChart = Array.isArray(sizeChartImages) && sizeChartImages.length > 0;
   const hasSleeveOptions = Array.isArray(sleeveOptions) && sleeveOptions.length > 0;
   const hasZipOptions = Array.isArray(zipOptions) && zipOptions.length > 0;
@@ -122,42 +187,14 @@ export default function ColorSizeSelector({
   return (
     <div className="space-y-6">
 
-      {/* Color selector */}
+      {/* Color selector (image thumbnails) */}
       {hasColors && (
-        <div>
-          <p className="text-sm mb-2.5" style={{ color: INK_SOFT }}>
-            {isJewellery ? 'Material/Colour' : 'Color'}
-            {' '}
-            <span className="font-medium" style={{ color: INK }}>{activeVariant?.color}</span>
-          </p>
-
-          <div className="flex gap-2.5 flex-wrap">
-            {variants.map((v) => {
-              const isActive = activeVariant?._id === v._id;
-              return (
-                <button
-                  key={v._id}
-                  onClick={() => onColorChange(v)}
-                  title={v.color}
-                  aria-label={v.color}
-                  aria-pressed={isActive}
-                  className="relative w-8 h-8 rounded-full transition-transform"
-                  style={{
-                    backgroundColor: v.colorHex || '#ccc',
-                    border: '1px solid #000', // thin black border
-                    transform: isActive ? 'scale(1.08)' : 'scale(1)',
-                  }}
-                >
-                  {isActive && (
-                    <span className="absolute inset-0 flex items-center justify-center text-white text-[11px] font-bold" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}>
-                      ✓
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <ImageSelector
+          label={isJewellery ? 'Material/Colour' : 'Color'}
+          variants={variants}
+          activeVariant={activeVariant}
+          onChange={onColorChange}
+        />
       )}
 
       {/* Jewellery attributes — plain labels separated by a dot, no chips */}
