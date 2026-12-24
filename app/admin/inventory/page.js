@@ -5,7 +5,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Save, Search, X, ChevronDown, ChevronRight, MessageCircle } from 'lucide-react';
 
-const MAX_SHARE = 10;
+const BATCH_SIZE = 10; // products per WhatsApp share
 const PAGE_SIZE = 20; // products per page
 
 // Display order for the size dropdown. Other sizes (e.g. 38, 40) sort numerically after these.
@@ -18,6 +18,28 @@ function compareSizes(a, b) {
   if (ia !== -1) return -1;
   if (ib !== -1) return 1;
   return a.localeCompare(b, undefined, { numeric: true });
+}
+
+function productMainImage(p) {
+  return p.images?.[0] || p.variants?.find((v) => v.images?.[0])?.images?.[0] || null;
+}
+
+// WhatsApp handles JPEG more reliably than WebP/AVIF
+async function toJpegFile(src, name) {
+  const res = await fetch(src);
+  if (!res.ok) throw new Error('Image fetch failed');
+  const bitmap = await createImageBitmap(await res.blob());
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; // transparent PNGs would otherwise turn black
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  if (!blob) throw new Error('Image conversion failed');
+  return new File([blob], `${name}.jpg`, { type: 'image/jpeg' });
 }
 
 export default function AdminInventoryPage() {
@@ -39,6 +61,8 @@ export default function AdminInventoryPage() {
   // --- WhatsApp bulk share state ---
   const [selected, setSelected] = useState({}); // productId -> true
   const [sharing, setSharing] = useState(false);
+  const [sentCount, setSentCount] = useState(0); // products already shared
+  const [prepared, setPrepared] = useState({ key: null, files: [] }); // images for the next batch
 
   async function load() {
     // t= skips the CDN cache so stock is never stale right after a save
@@ -200,11 +224,10 @@ export default function AdminInventoryPage() {
     return i === -1 ? categoryOrder.length : i;
   }
 
+  const sortedTabList = [...tabList].sort((a, b) => categoryRank(a) - categoryRank(b));
   const totalPages = Math.max(1, Math.ceil(tabList.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageItems = [...tabList]
-    .sort((a, b) => categoryRank(a) - categoryRank(b))
-    .slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageItems = sortedTabList.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   // Back to page 1 when the filters or tab change
   useEffect(() => {
@@ -247,35 +270,63 @@ export default function AdminInventoryPage() {
   }
 
   // ---------------------------------------------------------------------------
-  // WhatsApp bulk share
+  // WhatsApp bulk share: select any number, send 10 at a time
   // ---------------------------------------------------------------------------
-  const selectedCount = Object.values(selected).filter(Boolean).length;
+  // Object key order is the order of selection, so "Select all" keeps the on-screen order
+  const selectedItems = useMemo(() => {
+    const byId = new Map(products.map((p) => [p._id, p]));
+    return Object.keys(selected).map((id) => byId.get(id)).filter(Boolean);
+  }, [products, selected]);
+
+  const selectedCount = selectedItems.length;
+  const batch = selectedItems.slice(sentCount, sentCount + BATCH_SIZE);
+  const batchKey = batch.map((p) => p._id).join(',');
+  const ready = prepared.key === batchKey;
 
   function toggleSelect(id) {
+    setSentCount(0);
     setSelected((s) => {
-      if (s[id]) {
-        const next = { ...s };
-        delete next[id];
-        return next;
-      }
-      if (Object.keys(s).length >= MAX_SHARE) {
-        toast.error(`You can share up to ${MAX_SHARE} products at a time`);
-        return s;
-      }
-      return { ...s, [id]: true };
+      const next = { ...s };
+      if (next[id]) delete next[id];
+      else next[id] = true;
+      return next;
     });
   }
 
+  // Selects every product in the current tab (with filters), across all pages
   function selectAllFiltered() {
-    const next = {};
-    pageItems.slice(0, MAX_SHARE).forEach((p) => { next[p._id] = true; });
-    setSelected(next);
-    if (pageItems.length > MAX_SHARE) toast(`Selected the first ${MAX_SHARE} products`);
+    setSentCount(0);
+    setSelected(Object.fromEntries(sortedTabList.map((p) => [p._id, true])));
   }
 
-  function productMainImage(p) {
-    return p.images?.[0] || p.variants?.find((v) => v.images?.[0])?.images?.[0] || null;
+  function clearSelection() {
+    setSentCount(0);
+    setSelected({});
   }
+
+  // Load the next batch's images BEFORE the tap, so the share sheet opens immediately
+  useEffect(() => {
+    if (!batch.length) return;
+    let cancelled = false;
+
+    Promise.all(
+      batch.map(async (p, i) => {
+        const src = productMainImage(p);
+        if (!src) return null;
+        const safeName = (p.slug || p.name || 'product').replace(/[^a-z0-9-_]/gi, '_');
+        try {
+          return await toJpegFile(src, `${i + 1}_${safeName}`);
+        } catch {
+          return null; // CORS or network issue -> skip this image
+        }
+      })
+    ).then((files) => {
+      if (!cancelled) setPrepared({ key: batchKey, files: files.filter(Boolean) });
+    });
+
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batchKey]);
 
   function buildShareText(items) {
     const origin = window.location.origin;
@@ -284,7 +335,7 @@ export default function AdminInventoryPage() {
         const desc = (p.description || '').replace(/<[^>]+>/g, '').trim();
         const shortDesc = desc.length > 300 ? desc.slice(0, 297) + '...' : desc;
         return [
-          `*${i + 1}. ${p.name}*`,
+          `*${sentCount + i + 1}. ${p.name}*`, // numbering continues across batches
           shortDesc,
           `${origin}/product/${p.slug || p._id}`,
         ].filter(Boolean).join('\n');
@@ -297,44 +348,31 @@ export default function AdminInventoryPage() {
   }
 
   async function shareOnWhatsApp() {
-    const items = products.filter((p) => selected[p._id]);
-    if (!items.length) return toast.error('Select at least one product');
+    if (!batch.length) return setSentCount(0); // "Start again"
+    if (!ready) return;
 
     setSharing(true);
-    const text = buildShareText(items);
+    const text = buildShareText(batch);
+    const { files } = prepared;
 
     try {
       // 1) Native share with images (works on most phones)
-      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.share) {
-        const files = (
-          await Promise.all(
-            items.map(async (p) => {
-              const src = productMainImage(p);
-              if (!src) return null;
-              try {
-                const blob = await (await fetch(src)).blob();
-                const ext = (blob.type.split('/')[1] || 'jpg').split('+')[0];
-                const safeName = (p.slug || p.name || 'product').replace(/[^a-z0-9-_]/gi, '_');
-                return new File([blob], `${safeName}.${ext}`, { type: blob.type });
-              } catch {
-                return null; // CORS or network issue -> skip this image
-              }
-            })
-          )
-        ).filter(Boolean);
-
-        if (files.length && navigator.canShare({ files })) {
-          await navigator.share({ files, text });
-          return;
+      if (files.length && navigator.share && navigator.canShare?.({ files })) {
+        // Backup in case WhatsApp drops the text: it can be pasted
+        navigator.clipboard?.writeText(text).catch(() => {});
+        await navigator.share({ files, text });
+        if (files.length < batch.length) {
+          toast(`${batch.length - files.length} product(s) had no image attached`);
         }
+      } else {
+        // 2) Fallback: text only via wa.me (desktop / unsupported browsers)
+        openWhatsAppText(text);
+        toast("Images can't be attached from this device. Shared text and links only.");
       }
-
-      // 2) Fallback: text only via wa.me (desktop / unsupported browsers)
-      openWhatsAppText(text);
-      toast("Images can't be attached from this device. Shared name, description and link instead.");
+      setSentCount((n) => n + batch.length);
     } catch (err) {
-      // Closing the share sheet is not an error
-      if (err?.name !== 'AbortError') openWhatsAppText(text);
+      // If the share sheet is closed or fails, stay on the same batch
+      if (err?.name !== 'AbortError') toast.error('Sharing failed. Tap again.');
     } finally {
       setSharing(false);
     }
@@ -574,10 +612,10 @@ export default function AdminInventoryPage() {
 
         <button
           onClick={selectAllFiltered}
-          disabled={pageItems.length === 0}
+          disabled={tabList.length === 0}
           className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm rounded-lg border border-brand-ink/10 disabled:opacity-50"
         >
-          Select page ({Math.min(pageItems.length, MAX_SHARE)})
+          Select all ({tabList.length})
         </button>
       </div>
 
@@ -714,18 +752,23 @@ export default function AdminInventoryPage() {
       {/* Floating WhatsApp share bar: full width on phones, centered pill on larger screens */}
       {selectedCount > 0 && (
         <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center justify-between sm:justify-start gap-3 bg-white border border-brand-ink/10 shadow-xl rounded-full px-4 py-2">
-          <span className="text-sm whitespace-nowrap">{selectedCount} selected</span>
-          <button onClick={() => setSelected({})} className="text-xs text-brand-ink/50 hover:underline">
+          <span className="text-sm whitespace-nowrap">
+            {Math.min(sentCount, selectedCount)}/{selectedCount} sent
+          </span>
+          <button onClick={clearSelection} className="text-xs text-brand-ink/50 hover:underline">
             Clear
           </button>
           <button
             onClick={shareOnWhatsApp}
-            disabled={sharing}
+            disabled={sharing || (batch.length > 0 && !ready)}
             className="flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-60 whitespace-nowrap"
           >
             <MessageCircle size={16} />
-            {sharing ? 'Preparing...' : 'Share'}
-            <span className="hidden sm:inline">&nbsp;on WhatsApp</span>
+            {!batch.length
+              ? 'Start again'
+              : !ready
+                ? 'Preparing...'
+                : `Share ${sentCount + 1}–${sentCount + batch.length}`}
           </button>
         </div>
       )}
